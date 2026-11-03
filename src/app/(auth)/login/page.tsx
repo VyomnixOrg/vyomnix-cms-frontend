@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { LoginForm } from "@/features/auth/components/LoginForm";
 
 export default function LoginPage() {
@@ -13,15 +12,6 @@ export default function LoginPage() {
 
       <LoginForm />
 
-      <p className="text-center text-sm text-muted-foreground">
-        Don&apos;t have an account?{" "}
-        <Link
-          href="/register"
-          className="font-medium text-foreground underline underline-offset-4"
-        >
-          Sign up
-        </Link>
-      </p>
     </section>
   );
 }

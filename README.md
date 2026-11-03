@@ -1,6 +1,6 @@
 # Vyomnix CMS web admin
 
-The web admin currently provides sign-in and a dashboard. Client content editing will be added in the next development slice.
+The web admin provides sign-in, a dashboard, content type definitions, and draft and publish controls for entries.
 
 Start the backend first using its README. Then run:
 
@@ -10,3 +10,5 @@ npm run dev
 ```
 
 Open http://localhost:3000/login and sign in with the admin account created by the backend's one-time setup command. Set `NEXT_PUBLIC_API_URL` to the backend origin if it is not `http://localhost:5000`.
+
+Open **Content** to create a single or collection type and define its fields. Open a type to add entries, upload or select images, save drafts, and publish. Saving a draft leaves the previous published version live until you publish again.

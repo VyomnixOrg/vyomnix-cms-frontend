@@ -4,6 +4,7 @@ import { useState } from "react";
 import { LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/common/components/ui/button";
+import Link from "next/link";
 import { logout } from "@/features/auth/services";
 import { useAuthStore } from "@/features/auth/store";
 
@@ -40,6 +41,8 @@ export default function DashboardPage() {
           </dl>
         </div>
       ) : null}
+
+      <Link href="/content" className="block rounded-lg border bg-card p-5 hover:bg-muted"><h2 className="font-medium">Manage content</h2><p className="text-sm text-muted-foreground">Create types, edit entries, and publish updates.</p></Link>
 
       <Button variant="outline" onClick={handleLogout} disabled={loggingOut}>
         <LogOut />

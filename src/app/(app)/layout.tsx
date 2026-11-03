@@ -4,6 +4,7 @@ import { type ReactNode, useEffect } from "react";
 import { Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/features/auth/store";
+import Link from "next/link";
 
 export default function ProtectedLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -27,5 +28,5 @@ export default function ProtectedLayout({ children }: { children: ReactNode }) {
     return null;
   }
 
-  return <main className="mx-auto w-full max-w-3xl p-6">{children}</main>;
+  return <main className="mx-auto w-full max-w-5xl p-6"><nav className="mb-8 flex gap-5 border-b pb-4 text-sm"><Link href="/dashboard" className="hover:underline">Dashboard</Link><Link href="/content" className="hover:underline">Content</Link></nav>{children}</main>;
 }

@@ -88,7 +88,6 @@ function shouldRetryOnUnauthorized(url: string | undefined): boolean {
   if (!url) return false;
   return !(
     url.startsWith("/auth/login") ||
-    url.startsWith("/auth/register") ||
     url.startsWith("/auth/refresh")
   );
 }

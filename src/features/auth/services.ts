@@ -1,15 +1,7 @@
 import { apiClient } from "@/common/services/apiClient";
 import type { ApiResponse } from "@/common/types/api";
 import { useAuthStore } from "./store";
-import type { AuthResponse, LoginRequest, RegisterRequest, User } from "./types";
-
-export async function registerUser(payload: RegisterRequest): Promise<User> {
-  const response = await apiClient.post<ApiResponse<User>>(
-    "/auth/register",
-    payload
-  );
-  return response.data.data;
-}
+import type { AuthResponse, LoginRequest, User } from "./types";
 
 export async function loginUser(payload: LoginRequest): Promise<AuthResponse> {
   const response = await apiClient.post<ApiResponse<AuthResponse>>(

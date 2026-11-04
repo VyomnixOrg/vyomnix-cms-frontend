@@ -28,5 +28,5 @@ export default function ProtectedLayout({ children }: { children: ReactNode }) {
     return null;
   }
 
-  return <main className="mx-auto w-full max-w-5xl p-6"><nav className="mb-8 flex gap-5 border-b pb-4 text-sm"><Link href="/dashboard" className="hover:underline">Dashboard</Link><Link href="/content" className="hover:underline">Content</Link></nav>{children}</main>;
+  return <main className="mx-auto w-full max-w-5xl p-6"><nav className="mb-8 flex flex-wrap gap-5 border-b pb-4 text-sm"><Link href="/dashboard" className="hover:underline">Dashboard</Link><Link href="/content" className="hover:underline">Content</Link><Link href="/notices" className="hover:underline">Notices</Link><Link href="/inbox" className="hover:underline">Inbox</Link></nav>{children}</main>;
 }

@@ -1,17 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/common/components/ui/button";
 import Link from "next/link";
 import { logout } from "@/features/auth/services";
 import { useAuthStore } from "@/features/auth/store";
+import { contactCounts } from "@/features/workflow/api";
 
 export default function DashboardPage() {
   const router = useRouter();
   const user = useAuthStore((state) => state.user);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [newContacts, setNewContacts] = useState<number | null>(null);
+  useEffect(() => { contactCounts().then(counts => setNewContacts(counts.new)).catch(() => {}); }, []);
 
   async function handleLogout() {
     setLoggingOut(true);
@@ -43,6 +46,8 @@ export default function DashboardPage() {
       ) : null}
 
       <Link href="/content" className="block rounded-lg border bg-card p-5 hover:bg-muted"><h2 className="font-medium">Manage content</h2><p className="text-sm text-muted-foreground">Create types, edit entries, and publish updates.</p></Link>
+
+      <div className="grid gap-3 sm:grid-cols-2"><Link href="/notices" className="rounded-lg border bg-card p-5 hover:bg-muted"><h2 className="font-medium">Notices</h2><p className="text-sm text-muted-foreground">Write and publish website updates.</p></Link><Link href="/inbox" className="rounded-lg border bg-card p-5 hover:bg-muted"><h2 className="font-medium">Contact inbox</h2><p className="text-sm text-muted-foreground">{newContacts === null ? "Review website messages" : `${newContacts} new message${newContacts === 1 ? "" : "s"}`}</p></Link></div>
 
       <Button variant="outline" onClick={handleLogout} disabled={loggingOut}>
         <LogOut />

@@ -9,7 +9,7 @@ export type ContentEntry = { id: string; typeId: string; slug: string; draftData
 export type Asset = { id: string; originalName: string; mimeType: string; size: number; url: string };
 
 export class ContentConflictError extends Error {}
-async function graph<T>(query: string, variables: Record<string, unknown> = {}): Promise<T> {
+export async function graph<T>(query: string, variables: Record<string, unknown> = {}): Promise<T> {
   const response = await apiClient.post<{ data?: T; errors?: { message: string; extensions?: { code?: string } }[] }>(`${env.apiUrl}/graphql`, { query, variables });
   if (response.data.errors?.length) {
     const issue = response.data.errors[0];

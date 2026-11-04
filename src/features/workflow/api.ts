@@ -1,0 +1,21 @@
+import { graph } from "@/features/content/api";
+
+export type NoticeData = { title: string; body: string; imageAssetId: string | null };
+export type NoticeRevision = { number: number; data: NoticeData; publishedAt: string; publishedByName: string | null };
+export type Notice = { id: string; draft: NoticeData; published: NoticeData | null; publishedAt: string | null; version: number; revisions: NoticeRevision[]; createdAt: string; updatedAt: string };
+export type ContactStatus = "new" | "read" | "resolved";
+export type Contact = { id: string; name: string; email: string | null; phone: string | null; subject: string | null; message: string; status: ContactStatus; note: string; version: number; createdAt: string; updatedAt: string };
+export type Page<T> = { items: T[]; hasMore: boolean };
+const noticeFields = "id draft{title body imageAssetId} published{title body imageAssetId} publishedAt version revisions{number data{title body imageAssetId} publishedAt publishedByName} createdAt updatedAt";
+const contactFields = "id name email phone subject message status note version createdAt updatedAt";
+export const listNotices = async (page = 0, status?: string, search?: string) => (await graph<{ notices: Page<Notice> }>(`query($page:Int!,$status:String,$search:String){notices(page:$page,status:$status,search:$search){items{${noticeFields}} hasMore}}`, { page, status, search })).notices;
+export const createNotice = async (data: NoticeData) => (await graph<{ createNotice: Notice }>(`mutation($data:NoticeDataInput!){createNotice(data:$data){${noticeFields}}}`, { data })).createNotice;
+export const saveNoticeDraft = async (id: string, data: NoticeData, expectedVersion: number) => (await graph<{ saveNoticeDraft: Notice }>(`mutation($id:ID!,$data:NoticeDataInput!,$expectedVersion:Int!){saveNoticeDraft(id:$id,data:$data,expectedVersion:$expectedVersion){${noticeFields}}}`, { id, data, expectedVersion })).saveNoticeDraft;
+export const publishNotice = async (id: string, expectedVersion: number) => (await graph<{ publishNotice: Notice }>(`mutation($id:ID!,$expectedVersion:Int!){publishNotice(id:$id,expectedVersion:$expectedVersion){${noticeFields}}}`, { id, expectedVersion })).publishNotice;
+export const unpublishNotice = async (id: string, expectedVersion: number) => (await graph<{ unpublishNotice: Notice }>(`mutation($id:ID!,$expectedVersion:Int!){unpublishNotice(id:$id,expectedVersion:$expectedVersion){${noticeFields}}}`, { id, expectedVersion })).unpublishNotice;
+export const restoreNotice = async (id: string, number: number, expectedVersion: number) => (await graph<{ restoreNotice: Notice }>(`mutation($id:ID!,$number:Int!,$expectedVersion:Int!){restoreNotice(id:$id,number:$number,expectedVersion:$expectedVersion){${noticeFields}}}`, { id, number, expectedVersion })).restoreNotice;
+export const deleteNotice = async (id: string, expectedVersion: number) => (await graph<{ deleteNotice: boolean }>(`mutation($id:ID!,$expectedVersion:Int!){deleteNotice(id:$id,expectedVersion:$expectedVersion)}`, { id, expectedVersion })).deleteNotice;
+export const listContacts = async (page = 0, status?: string, search?: string) => (await graph<{ contacts: Page<Contact> }>(`query($page:Int!,$status:String,$search:String){contacts(page:$page,status:$status,search:$search){items{${contactFields}} hasMore}}`, { page, status, search })).contacts;
+export const contactCounts = async () => (await graph<{ contactCounts: { new: number; read: number; resolved: number } }>("query{contactCounts{new read resolved}}")).contactCounts;
+export const updateContact = async (id: string, status: ContactStatus, note: string, expectedVersion: number) => (await graph<{ updateContact: Contact }>(`mutation($id:ID!,$status:String!,$note:String!,$expectedVersion:Int!){updateContact(id:$id,status:$status,note:$note,expectedVersion:$expectedVersion){${contactFields}}}`, { id, status, note, expectedVersion })).updateContact;
+export const deleteContact = async (id: string, expectedVersion: number) => (await graph<{ deleteContact: boolean }>(`mutation($id:ID!,$expectedVersion:Int!){deleteContact(id:$id,expectedVersion:$expectedVersion)}`, { id, expectedVersion })).deleteContact;

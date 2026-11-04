@@ -12,3 +12,5 @@ npm run dev
 Open http://localhost:3000/login and sign in with the admin account created by the backend's one-time setup command. Set `NEXT_PUBLIC_API_URL` to the backend origin if it is not `http://localhost:5000`.
 
 Open **Content** to create a single or collection type and define its fields. Open a type to add entries, upload or select images, save drafts, and publish. Saving a draft leaves the previous published version live until you publish again.
+
+The editor warns about unsaved changes and rejects a save if another editor changed the entry first. Use **Reload latest** to inspect the current version. Published history can be restored into a draft and reviewed before republishing.

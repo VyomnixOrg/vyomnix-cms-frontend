@@ -1,0 +1,44 @@
+import type { ContentType, Field } from "./api";
+
+export type SchoolTemplate = Omit<ContentType, "id"> & { description: string; entryLabel: string; icon: string };
+
+export const schoolTemplates: SchoolTemplate[] = [
+  { name: "About us", slug: "about-us", mode: "single", description: "The introduction and main image on the school website.", entryLabel: "about page", icon: "✦", fields: [
+    { key: "title", label: "Main headline", type: "text", required: true },
+    { key: "description", label: "School introduction", type: "longText", required: false },
+    { key: "photo", label: "School image", type: "image", required: false },
+  ] },
+  { name: "Message from the head", slug: "head-message", mode: "single", description: "A personal welcome from the principal or head of the organization.", entryLabel: "head's message", icon: "✍", fields: [
+    { key: "name", label: "Head's name", type: "text", required: true },
+    { key: "role", label: "Role or title", type: "text", required: false },
+    { key: "message", label: "Message", type: "longText", required: true },
+    { key: "photo", label: "Portrait", type: "image", required: false },
+  ] },
+  { name: "Staff", slug: "staff", mode: "collection", description: "Profiles for teachers, leaders, and other team members.", entryLabel: "staff member", icon: "◉", fields: [
+    { key: "name", label: "Full name", type: "text", required: true },
+    { key: "role", label: "Job title", type: "text", required: true },
+    { key: "bio", label: "Short biography", type: "longText", required: false },
+    { key: "photo", label: "Portrait", type: "image", required: false },
+    { key: "displayOrder", label: "Display order", type: "number", required: false },
+  ] },
+  { name: "Testimonials", slug: "testimonials", mode: "collection", description: "Quotes from parents, students, alumni, or clients.", entryLabel: "testimonial", icon: "❝", fields: [
+    { key: "quote", label: "Quote", type: "longText", required: true },
+    { key: "name", label: "Person's name", type: "text", required: true },
+    { key: "relationship", label: "Relationship", type: "text", required: false },
+    { key: "photo", label: "Photo", type: "image", required: false },
+    { key: "displayOrder", label: "Display order", type: "number", required: false },
+  ] },
+  { name: "Contact details", slug: "contact-info", mode: "single", description: "Public phone, email, address, and opening hours.", entryLabel: "contact details", icon: "↗", fields: [
+    { key: "email", label: "Public email", type: "text", required: true },
+    { key: "phone", label: "Phone", type: "text", required: false },
+    { key: "address", label: "Address", type: "longText", required: false },
+    { key: "hours", label: "Office hours", type: "text", required: false },
+  ] },
+];
+
+export const templateForSlug = (slug: string) => schoolTemplates.find(template => template.slug === slug);
+export const slugFromText = (value: string) => value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
+export const missingOptionalFields = (type: ContentType, template: SchoolTemplate): Field[] => [
+  ...type.fields,
+  ...template.fields.filter(field => !type.fields.some(existing => existing.key === field.key)).map(field => ({ ...field, required: false })),
+];

@@ -16,3 +16,9 @@ Open **Content** to create a single or collection type and define its fields. Op
 The editor warns about unsaved changes and rejects a save if another editor changed the entry first. Use **Reload latest** to inspect the current version. Published history can be restored into a draft and reviewed before republishing.
 
 Open **Notices** to draft announcements, attach images, and manually publish them to the public notices API. Published revisions can be restored into a draft. Open **Inbox** to review website contact messages, mark them new/read/resolved, add private staff notes, or delete them. The dashboard shows the number of new contacts.
+
+## Public demo website
+
+Open http://localhost:3000/demo-school to see the Demo School website. Its About title and image come from the published `about-us` entry for tenant `demo-school`; its notices come from the public notices API. The contact form sends messages to that tenant's Inbox. Save and publish an edit in the admin panel, then refresh the demo page to see the new published content. The home page at http://localhost:3000 links to both the demo website and the admin login.
+
+The demo page fetches public data on every request. If the Next.js server cannot reach the backend using `NEXT_PUBLIC_API_URL`, set `CMS_API_INTERNAL_URL` to a backend URL reachable from the server. The browser still uses `NEXT_PUBLIC_API_URL` for the contact form and public images.

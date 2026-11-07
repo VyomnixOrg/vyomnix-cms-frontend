@@ -27,7 +27,7 @@ export default function ProtectedLayout({ children }: { children: ReactNode }) {
   if (status !== "authenticated") return null;
 
   return <div className="min-h-screen bg-[#f6f8f5] text-[#20372c]"><div className="mx-auto min-h-screen max-w-[1500px] lg:grid lg:grid-cols-[250px_minmax(0,1fr)]">
-    <aside className="hidden border-r border-[#e4eae2] bg-white px-5 py-7 lg:flex lg:flex-col">
+    <aside className="hidden border-r border-[#e4eae2] bg-white px-5 py-7 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:self-start lg:flex-col lg:overflow-y-auto">
       <Link href="/dashboard" className="mb-10 flex items-center gap-3 px-2"><span className="flex size-10 items-center justify-center rounded-xl bg-[#184b35] text-xl font-bold text-white">V</span><span className="text-base font-semibold leading-5">Vyomnix<br /><span className="text-sm font-normal text-muted-foreground">CMS workspace</span></span></Link>
       <p className="mb-3 px-3 text-[11px] font-semibold uppercase tracking-[.2em] text-muted-foreground">Manage</p>
       <nav aria-label="CMS navigation" className="space-y-1">{navigation.map(item => { const active = pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(`${item.href}/`)); const Icon = item.icon; return <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined} className={`flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition ${active ? "bg-emerald-50 text-emerald-900" : "text-[#506255] hover:bg-[#f2f5f1]"}`}><Icon className="size-4" />{item.label}</Link>; })}</nav>

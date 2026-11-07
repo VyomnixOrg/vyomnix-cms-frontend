@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/common/components/ui/button";
-import { AssetThumbnail } from "@/features/content/AssetThumbnail";
+import { ImageField } from "@/features/content/ImageField";
 import { listAssets, uploadAsset, type Asset, ContentConflictError } from "@/features/content/api";
 import { createNotice, deleteNotice, listNotices, publishNotice, restoreNotice, saveNoticeDraft, unpublishNotice, type Notice, type NoticeData } from "@/features/workflow/api";
 
@@ -12,7 +12,7 @@ export default function NoticesPage() {
   const [page, setPage] = useState(0); const [hasMore, setHasMore] = useState(false);
   const [status, setStatus] = useState(""); const [search, setSearch] = useState(""); const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<string | null>(null); const [draft, setDraft] = useState<NoticeData>(empty);
-  const [error, setError] = useState(""); const [notice, setNotice] = useState(""); const [busy, setBusy] = useState(false); const [conflict, setConflict] = useState(false);
+  const [error, setError] = useState(""); const [notice, setNotice] = useState(""); const [busy, setBusy] = useState(false); const [uploadingImage, setUploadingImage] = useState(false); const [conflict, setConflict] = useState(false);
   const current = items.find(item => item.id === selected);
   const dirty = current ? JSON.stringify(draft) !== JSON.stringify(current.draft) : Boolean(draft.title || draft.body || draft.imageAssetId);
   const load = useCallback(async () => { const result = await listNotices(page, status || undefined, query || undefined); setItems(result.items); setHasMore(result.hasMore); }, [page, status, query]);
@@ -31,7 +31,7 @@ export default function NoticesPage() {
     if (!item) item = await createNotice(draft);
     update(await publishNotice(item.id, item.version));
   }
-  async function upload(file: File) { await run(async () => { const asset = await uploadAsset(file); setAssets(old => [asset, ...old]); setDraft(old => ({ ...old, imageAssetId: asset.id })); }, "Image uploaded. Save the notice to keep it."); }
+  async function upload(file: File) { const asset = await uploadAsset(file); setAssets(old => [asset, ...old]); return asset; }
   return <div className="space-y-6"><header><h1 className="text-3xl font-semibold">Notices</h1><p className="text-sm text-muted-foreground">Publish updates for client websites from here or the mobile app.</p></header>
     {error && <div role="alert" className="rounded bg-destructive/10 p-3 text-sm text-destructive">{error}{conflict && <Button className="ml-3" variant="outline" onClick={() => void run(async () => { await load(); choose(null, true); }, "Latest notices loaded")}>Reload</Button>}</div>}
     {notice && <p role="status" className="rounded bg-muted p-3 text-sm">{notice}</p>}
@@ -40,10 +40,8 @@ export default function NoticesPage() {
       <section className="space-y-4 rounded-lg border p-5"><h2 className="text-xl font-medium">{current ? "Edit notice" : "New notice"}{dirty && <span className="ml-2 text-sm font-normal text-muted-foreground">Unsaved</span>}</h2>
         <label className="block text-sm">Title<input className={input} value={draft.title} maxLength={160} onChange={e => setDraft(old => ({ ...old, title: e.target.value }))} /></label>
         <label className="block text-sm">Body<textarea className={input} value={draft.body} maxLength={10000} rows={8} onChange={e => setDraft(old => ({ ...old, body: e.target.value }))} /></label>
-        <label className="block text-sm">Image<select className={input} value={draft.imageAssetId ?? ""} onChange={e => setDraft(old => ({ ...old, imageAssetId: e.target.value || null }))}><option value="">No image</option>{assets.map(asset => <option key={asset.id} value={asset.id}>{asset.originalName}</option>)}</select></label>
-        {draft.imageAssetId && <AssetThumbnail id={draft.imageAssetId} alt="Notice image" />}
-        <input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" aria-label="Upload notice image" onChange={e => { const file = e.target.files?.[0]; if (file) void upload(file); e.currentTarget.value = ""; }} />
-        <div className="flex flex-wrap gap-2"><Button disabled={busy} onClick={() => void run(save, "Draft saved")}>Save draft</Button><Button disabled={busy || !draft.title.trim() || !draft.body.trim()} onClick={() => void run(publish, "Notice published")}>Publish</Button>{current?.publishedAt && <Button variant="outline" disabled={busy} onClick={() => { if (window.confirm("Unpublish this notice?")) void run(async () => update(await unpublishNotice(current.id, current.version)), "Unpublished"); }}>Unpublish</Button>}{current && !current.publishedAt && <Button variant="outline" disabled={busy} onClick={() => { if (window.confirm("Permanently delete this notice and its history?")) void run(async () => { await deleteNotice(current.id, current.version); setItems(old => old.filter(item => item.id !== current.id)); choose(null, true); }, "Notice deleted"); }}>Delete</Button>}</div>
+        <ImageField label="Notice image" value={draft.imageAssetId} assets={assets} onChange={value => setDraft(old => ({ ...old, imageAssetId: typeof value === "string" ? value : null }))} onUpload={upload} onUploadingChange={setUploadingImage} disabled={busy} />
+        <div className="flex flex-wrap gap-2"><Button disabled={busy || uploadingImage} onClick={() => void run(save, "Draft saved")}>Save draft</Button><Button disabled={busy || uploadingImage || !draft.title.trim() || !draft.body.trim()} onClick={() => void run(publish, "Notice published")}>Publish</Button>{current?.publishedAt && <Button variant="outline" disabled={busy} onClick={() => { if (window.confirm("Unpublish this notice?")) void run(async () => update(await unpublishNotice(current.id, current.version)), "Unpublished"); }}>Unpublish</Button>}{current && !current.publishedAt && <Button variant="outline" disabled={busy} onClick={() => { if (window.confirm("Permanently delete this notice and its history?")) void run(async () => { await deleteNotice(current.id, current.version); setItems(old => old.filter(item => item.id !== current.id)); choose(null, true); }, "Notice deleted"); }}>Delete</Button>}</div>
         {current && current.revisions.length > 0 && <div className="space-y-2 border-t pt-4"><h3 className="font-medium">Published history</h3><p className="text-xs text-muted-foreground">Restoring creates a draft; the website changes only after publishing.</p>{[...current.revisions].reverse().map(revision => <div key={revision.number} className="flex items-center justify-between gap-2 rounded border p-2 text-sm"><span>Version {revision.number} · {new Date(revision.publishedAt).toLocaleString()} · {revision.publishedByName ?? "Staff"}</span><Button variant="outline" disabled={busy} onClick={() => { if (window.confirm("Restore this version to draft?")) void run(async () => update(await restoreNotice(current.id, revision.number, current.version)), "Revision restored to draft"); }}>Restore</Button></div>)}</div>}
       </section></div></div>;
 }

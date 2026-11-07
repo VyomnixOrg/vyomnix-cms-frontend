@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/common/components/ui/button";
 import { ContentConflictError, createEntry, deleteEntry, deleteType, getEntry, getType, listAssets, listEntries, publishEntry, restoreRevision, saveDraft, unpublishEntry, updateType, uploadAsset, type Asset, type ContentEntry, type ContentType, type Field } from "@/features/content/api";
 import { FieldBuilder } from "@/features/content/FieldBuilder";
-import { AssetThumbnail } from "@/features/content/AssetThumbnail";
+import { ImageField } from "@/features/content/ImageField";
 import { slugFromText, templateForSlug } from "@/features/content/schoolTemplates";
 
 const inputClass = "w-full rounded-md border bg-background px-3 py-2 text-sm";
@@ -16,7 +16,7 @@ export default function TypePage() {
   const [typeName, setTypeName] = useState(""); const [fields, setFields] = useState<Field[]>([]);
   const [slug, setSlug] = useState(""); const [data, setData] = useState<Record<string, unknown>>({});
   const [slugEdited, setSlugEdited] = useState(false); const [creating, setCreating] = useState(false);
-  const [error, setError] = useState(""); const [notice, setNotice] = useState(""); const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(""); const [notice, setNotice] = useState(""); const [busy, setBusy] = useState(false); const [uploadingImage, setUploadingImage] = useState(false);
   const [conflict, setConflict] = useState(false); const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const current = entries.find(entry => entry.id === selected);
@@ -84,11 +84,10 @@ export default function TypePage() {
     if (Object.keys(issues).length) { setError("Check the highlighted fields."); return false; }
     return true;
   }
-  async function addImage(file: File, field: Field) {
-    await act(async () => {
-      const asset = await uploadAsset(file); setAssets(old => [asset, ...old]);
-      setData(old => ({ ...old, [field.key]: field.type === "images" ? [...(Array.isArray(old[field.key]) ? old[field.key] as string[] : []), asset.id] : asset.id }));
-    }, "Image uploaded. Save the draft to keep this selection.");
+  async function addImage(file: File) {
+    const asset = await uploadAsset(file);
+    setAssets(old => [asset, ...old]);
+    return asset;
   }
   if (loading) return <p>Loading…</p>;
   if (!type) return <p>Content type not found. <Link href="/content" className="underline">Back to types</Link></p>;
@@ -104,14 +103,11 @@ export default function TypePage() {
         {type.fields.map(field => <div key={field.key} className="space-y-1"><label className="block text-sm font-medium">{field.label}{field.required ? " *" : ""}</label>
           {field.type === "longText" ? <textarea className={inputClass} rows={5} value={String(data[field.key] ?? "")} onChange={e => setValue(field.key, e.target.value)} /> :
           field.type === "boolean" ? <input type="checkbox" checked={data[field.key] === true} onChange={e => setValue(field.key, e.target.checked)} /> :
-          field.type === "image" || field.type === "images" ? <div className="space-y-2"><select className={inputClass} value={field.type === "image" ? String(data[field.key] ?? "") : ""} onChange={e => { if (!e.target.value) return; setValue(field.key, field.type === "images" ? [...new Set([...(Array.isArray(data[field.key]) ? data[field.key] as string[] : []), e.target.value])] : e.target.value); }}><option value="">{field.type === "image" ? "Choose image" : "Add existing image"}</option>{assets.map(asset => <option key={asset.id} value={asset.id}>{asset.originalName}</option>)}</select>
-            {field.type === "image" && typeof data[field.key] === "string" && <div className="flex items-center gap-3"><AssetThumbnail id={data[field.key] as string} alt={assets.find(asset => asset.id === data[field.key])?.originalName ?? field.label} /><button type="button" className="text-sm underline" onClick={() => setValue(field.key, null)}>Clear image</button></div>}
-            {field.type === "images" && Array.isArray(data[field.key]) && <div className="flex flex-wrap gap-2">{(data[field.key] as string[]).map(id => <button key={id} type="button" className="flex flex-col items-center gap-1 rounded border p-2 text-xs" onClick={() => setValue(field.key, (data[field.key] as string[]).filter(item => item !== id))}><AssetThumbnail id={id} alt={assets.find(asset => asset.id === id)?.originalName ?? field.label} /><span>{assets.find(asset => asset.id === id)?.originalName ?? id} ×</span></button>)}</div>}
-            <input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" aria-label={`Upload ${field.label}`} onChange={e => { const file = e.target.files?.[0]; if (file) void addImage(file, field); e.currentTarget.value = ""; }} /></div> :
+          field.type === "image" || field.type === "images" ? <ImageField label={field.label} value={field.type === "images" ? (Array.isArray(data[field.key]) ? data[field.key] as string[] : []) : typeof data[field.key] === "string" ? data[field.key] as string : null} multiple={field.type === "images"} assets={assets} onChange={value => setValue(field.key, value)} onUpload={addImage} onUploadingChange={setUploadingImage} disabled={busy || uploadingImage} /> :
           <input className={inputClass} type={field.type === "number" ? "number" : field.type === "date" ? "date" : "text"} value={String(data[field.key] ?? "")} onChange={e => setValue(field.key, field.type === "number" ? (e.target.value === "" ? null : Number(e.target.value)) : e.target.value)} />}
           {fieldErrors[field.key] && <p className="text-xs text-destructive">{fieldErrors[field.key]}</p>}
         </div>)}
-        <div className="flex flex-wrap gap-2"><Button disabled={busy || (type.mode === "collection" && !current && !slug)} onClick={() => void act(save, "Draft saved. The website has not changed.")}>Save draft</Button><Button disabled={busy || (type.mode === "collection" && !current && !slug)} onClick={() => void act(publish, "Published. Refresh the website to see it.")}>Save & publish</Button>
+        <div className="flex flex-wrap gap-2"><Button disabled={busy || uploadingImage || (type.mode === "collection" && !current && !slug)} onClick={() => void act(save, "Draft saved. The website has not changed.")}>Save draft</Button><Button disabled={busy || uploadingImage || (type.mode === "collection" && !current && !slug)} onClick={() => void act(publish, "Published. Refresh the website to see it.")}>Save & publish</Button>
           {current?.publishedAt && <Button variant="outline" disabled={busy} onClick={() => { if (window.confirm("Unpublish this entry from websites and apps?")) void act(async () => { const updated = await unpublishEntry(current.id, current.version); setEntries(old => old.map(item => item.id === updated.id ? updated : item)); choose(updated, true); }, "Unpublished"); }}>Unpublish</Button>}
           {current && !current.publishedAt && <Button variant="outline" disabled={busy} onClick={() => { if (window.confirm("Delete this draft and its history permanently?")) void act(async () => { await deleteEntry(current.id, current.version); setEntries(old => old.filter(item => item.id !== current.id)); choose(null, true); }, "Entry deleted"); }}>Delete entry</Button>}
         </div>

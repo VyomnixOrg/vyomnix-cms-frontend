@@ -1,7 +1,6 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { env } from "@/config/env";
 import styles from "./demo-school.module.css";
 
 type FormValues = { name: string; email: string; phone: string; subject: string; message: string; website: string };
@@ -21,7 +20,7 @@ export function ContactForm() {
     if (!values.email.trim() && !values.phone.trim()) { setFeedback("Add an email address or phone number so we can reply."); return; }
     setBusy(true);
     try {
-      const response = await fetch(`${env.apiUrl}/public/contacts`, {
+      const response = await fetch("/public/contacts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ tenantSlug: "demo-school", ...values }),

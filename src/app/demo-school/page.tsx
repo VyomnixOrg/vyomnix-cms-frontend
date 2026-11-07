@@ -9,8 +9,7 @@ export const metadata: Metadata = { title: "Demo School | Vyomnix CMS Preview", 
 type PublishedEntry = { data: Record<string, unknown>; publishedAt: string };
 type PublishedNotice = { id: string; title: string; body: string; imageUrl: string | null; publishedAt: string };
 type PublicData = { about: PublishedEntry[]; head: PublishedEntry[]; staff: PublishedEntry[]; testimonials: PublishedEntry[]; contactInfo: PublishedEntry[]; programs: PublishedEntry[]; faq: PublishedEntry[]; gallery: PublishedEntry[]; publishedNotices: { items: PublishedNotice[] } };
-const publicApi = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000";
-const serverApi = process.env.CMS_API_INTERNAL_URL ?? publicApi;
+const serverApi = process.env.CMS_API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000";
 
 async function loadPublished(): Promise<{ data: PublicData | null; error: boolean }> {
   try {
@@ -37,7 +36,7 @@ async function loadPublished(): Promise<{ data: PublicData | null; error: boolea
 
 function publicImage(value: unknown) {
   return typeof value === "string" && /^\/public\/assets\/[a-f\d]{24}$/.test(value)
-    ? `${publicApi.replace(/\/$/, "")}${value}` : null;
+    ? value : null;
 }
 function text(value: unknown, fallback = "") { return typeof value === "string" ? value.trim() : fallback; }
 function ordered(items: PublishedEntry[]) { return [...items].sort((a, b) => Number(a.data.displayOrder ?? 999) - Number(b.data.displayOrder ?? 999)); }

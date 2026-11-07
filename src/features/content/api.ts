@@ -1,5 +1,4 @@
 import { apiClient } from "@/common/services/apiClient";
-import { env } from "@/config/env";
 
 export type FieldType = "text" | "longText" | "number" | "boolean" | "date" | "image" | "images";
 export type Field = { key: string; label: string; type: FieldType; required: boolean };
@@ -10,7 +9,7 @@ export type Asset = { id: string; originalName: string; mimeType: string; size: 
 
 export class ContentConflictError extends Error {}
 export async function graph<T>(query: string, variables: Record<string, unknown> = {}): Promise<T> {
-  const response = await apiClient.post<{ data?: T; errors?: { message: string; extensions?: { code?: string } }[] }>(`${env.apiUrl}/graphql`, { query, variables });
+  const response = await apiClient.post<{ data?: T; errors?: { message: string; extensions?: { code?: string } }[] }>("/graphql", { query, variables }, { baseURL: "" });
   if (response.data.errors?.length) {
     const issue = response.data.errors[0];
     if (issue.extensions?.code === "CONFLICT") throw new ContentConflictError(issue.message);

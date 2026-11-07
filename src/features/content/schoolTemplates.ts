@@ -34,6 +34,23 @@ export const schoolTemplates: SchoolTemplate[] = [
     { key: "address", label: "Address", type: "longText", required: false },
     { key: "hours", label: "Office hours", type: "text", required: false },
   ] },
+  { name: "Programs & services", slug: "programs", mode: "collection", description: "What you offer, from courses and admissions to services or products.", entryLabel: "program", icon: "▦", fields: [
+    { key: "name", label: "Name", type: "text", required: true },
+    { key: "summary", label: "Description", type: "longText", required: true },
+    { key: "photo", label: "Image", type: "image", required: false },
+    { key: "displayOrder", label: "Display order", type: "number", required: false },
+  ] },
+  { name: "Frequently asked questions", slug: "faq", mode: "collection", description: "Clear answers to the questions visitors ask most often.", entryLabel: "question", icon: "?", fields: [
+    { key: "question", label: "Question", type: "text", required: true },
+    { key: "answer", label: "Answer", type: "longText", required: true },
+    { key: "displayOrder", label: "Display order", type: "number", required: false },
+  ] },
+  { name: "Gallery", slug: "gallery", mode: "collection", description: "A photo gallery of your place, people, and events.", entryLabel: "photo", icon: "▧", fields: [
+    { key: "title", label: "Photo title", type: "text", required: true },
+    { key: "image", label: "Photo", type: "image", required: true },
+    { key: "caption", label: "Caption", type: "text", required: false },
+    { key: "displayOrder", label: "Display order", type: "number", required: false },
+  ] },
 ];
 
 export const templateForSlug = (slug: string) => schoolTemplates.find(template => template.slug === slug);

@@ -74,6 +74,24 @@
 .storyCard figcaption > span:last-child { display: grid; gap: 2px; }
 .storyCard figcaption span span { color: #829184; font-size: 12px; }
 .storyAvatar { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: #b5cfb4; background-size: cover; background-position: center; color: #2d5f3e; font-size: 16px; font-weight: 800; }
+.programGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.programCard { overflow: hidden; border: 1px solid #e1e9dc; border-radius: 18px; background: #fff; box-shadow: 0 12px 30px #1d4b320e; }
+.programImage { height: 170px; background-size: cover; background-position: center; }
+.programCard > div:last-child { padding: 26px; }
+.programNumber { color: #aa7738; font-size: 12px; font-weight: 800; letter-spacing: .14em; }
+.programCard h3 { margin: 13px 0 9px; color: #204535; font-size: 23px; letter-spacing: -.04em; }
+.programCard p { color: #607166; font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+.galleryGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.galleryCard { overflow: hidden; margin: 0; border-radius: 16px; background: #fff; border: 1px solid #e1e9dc; }
+.galleryCard > div { height: 230px; background-color: #c5d8bd; background-size: cover; background-position: center; }
+.galleryCard figcaption { display: grid; gap: 4px; padding: 17px 19px; color: #234c36; font-size: 14px; }
+.galleryCard figcaption span { color: #657669; font-size: 12px; }
+.faqSection { padding-top: 75px; }
+.faqList { max-width: 900px; display: grid; gap: 12px; }
+.faqItem { border: 1px solid #dce7d8; border-radius: 12px; background: #fff; }
+.faqItem summary { padding: 20px 24px; color: #234c36; cursor: pointer; font-weight: 700; }
+.faqItem summary:focus-visible { outline: 3px solid #5e9874; outline-offset: 3px; }
+.faqItem p { margin: 0; padding: 0 24px 22px; color: #607166; line-height: 1.7; white-space: pre-wrap; }
 .noticeSection { padding-top: 35px; }
 .noticeGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 .noticeCard { min-height: 280px; display: flex; flex-direction: column; position: relative; overflow: hidden; border: 1px solid #e1e9dc; border-radius: 18px; padding: 27px; background: #fff; box-shadow: 0 12px 35px #1d4b320d; }
@@ -116,5 +134,5 @@
 .footer strong { color: #fff; font-size: 17px; }
 .footer span, .footer a { font-size: 12px; }
 .footer a { color: #cde4d0; }
-@media (max-width: 850px) { .heroInner { grid-template-columns: 1fr; gap: 10px; padding: 65px 0 35px; } .heroVisual { height: 320px; } .visualOrbit { width: 270px; height: 270px; } .visualCard { height: 270px; width: 270px; font-size: 45px; } .visualBadge { right: 14%; width: 88px; height: 88px; font-size: 11px; } .aboutGrid, .contactInner { grid-template-columns: 1fr; gap: 25px; } .headInner { grid-template-columns: 200px 1fr; gap: 45px; } .headPortrait { width: 200px; height: 240px; } .contactAccent { display: none; } .noticeGrid, .peopleGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 600px) { .headerInner { width: min(100% - 32px, 1200px); min-height: 72px; } .header nav { display: none; } .brandMark { width: 42px; height: 42px; } .adminLink { padding: 10px 12px; } .heroInner, .section, .contactInner, .previewBar, .headInner, .storiesInner { width: min(100% - 32px, 1200px); } .heroInner { padding-top: 55px; } .hero h1 { font-size: clamp(3rem, 12vw, 4.3rem); } .heroVisual { height: 285px; } .previewBar { flex-wrap: wrap; gap: 8px 14px; } .previewBar p { flex-basis: 100%; order: 3; } .section { padding: 68px 0; } .aboutText { padding: 0; } .aboutArt { min-height: 280px; } .headInner { grid-template-columns: 1fr; padding: 65px 0; } .headPortrait { width: 185px; height: 205px; } .peopleGrid, .storiesGrid, .noticeGrid { grid-template-columns: 1fr; } .contactInner { padding: 65px 0; } .formCard { padding: 24px; } .formGrid { grid-template-columns: 1fr; } .footer { align-items: start; flex-direction: column; } }
+@media (max-width: 850px) { .heroInner { grid-template-columns: 1fr; gap: 10px; padding: 65px 0 35px; } .heroVisual { height: 320px; } .visualOrbit { width: 270px; height: 270px; } .visualCard { height: 270px; width: 270px; font-size: 45px; } .visualBadge { right: 14%; width: 88px; height: 88px; font-size: 11px; } .aboutGrid, .contactInner { grid-template-columns: 1fr; gap: 25px; } .headInner { grid-template-columns: 200px 1fr; gap: 45px; } .headPortrait { width: 200px; height: 240px; } .contactAccent { display: none; } .noticeGrid, .peopleGrid, .programGrid, .galleryGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .headerInner { width: min(100% - 32px, 1200px); min-height: 72px; } .header nav { display: none; } .brandMark { width: 42px; height: 42px; } .adminLink { padding: 10px 12px; } .heroInner, .section, .contactInner, .previewBar, .headInner, .storiesInner { width: min(100% - 32px, 1200px); } .heroInner { padding-top: 55px; } .hero h1 { font-size: clamp(3rem, 12vw, 4.3rem); } .heroVisual { height: 285px; } .previewBar { flex-wrap: wrap; gap: 8px 14px; } .previewBar p { flex-basis: 100%; order: 3; } .section { padding: 68px 0; } .aboutText { padding: 0; } .aboutArt { min-height: 280px; } .headInner { grid-template-columns: 1fr; padding: 65px 0; } .headPortrait { width: 185px; height: 205px; } .peopleGrid, .storiesGrid, .noticeGrid, .programGrid, .galleryGrid { grid-template-columns: 1fr; } .contactInner { padding: 65px 0; } .formCard { padding: 24px; } .formGrid { grid-template-columns: 1fr; } .footer { align-items: start; flex-direction: column; } }

@@ -1,8 +1,15 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   reactCompiler: true,
+  async rewrites() {
+    const api = (process.env.CMS_API_INTERNAL_URL || process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000").replace(/\/$/, "");
+    return [
+      { source: "/api/:path*", destination: `${api}/api/:path*` },
+      { source: "/graphql", destination: `${api}/graphql` },
+      { source: "/public/:path*", destination: `${api}/public/:path*` },
+    ];
+  },
 };
 
 export default nextConfig;

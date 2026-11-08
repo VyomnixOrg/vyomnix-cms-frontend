@@ -2,7 +2,6 @@ import axios, {
   type AxiosError,
   type InternalAxiosRequestConfig,
 } from "axios";
-import { env } from "@/config/env";
 import {
   ApiError,
   type ApiErrorCode,
@@ -10,7 +9,7 @@ import {
 } from "@/common/types/api";
 import { useAuthStore } from "@/features/auth/store";
 
-const API_BASE_URL = `${env.apiUrl}/api`;
+const API_BASE_URL = "/api";
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,

@@ -17,6 +17,8 @@ The editor warns about unsaved changes and rejects a save if another editor chan
 
 Open **Notices** to draft announcements, attach images, and manually publish them to the public notices API. Published revisions can be restored into a draft. Open **Inbox** to review website contact messages, mark them new/read/resolved, add private staff notes, or delete them. The dashboard shows the number of new contacts.
 
+After an existing admin is granted the superadmin role using the backend's `admin:grant-superadmin` command, sign out and back in. **Admins & tenants** appears in the navigation. Superadmins can search and filter admin accounts and create a tenant admin for an existing or new tenant. Ordinary admins cannot access those API operations. The newly created password is displayed only in the creation confirmation; copy it and share it securely.
+
 ## Public demo website
 
 Open http://localhost:3000/demo-school to see the Demo School website. Its About section, head's message, staff, testimonials, contact details, programs, FAQ, and gallery read the published entries for tenant `demo-school`; sections with no published entries stay hidden. Notices come from the public notices API. The contact form sends messages to that tenant's Inbox. Save and publish an edit in the admin panel, then refresh the demo page to see the new published content. The home page at http://localhost:3000 links to both the demo website and the admin login.

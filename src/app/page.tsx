@@ -1,35 +1,16 @@
 import Link from "next/link";
 
+const demos = [
+  { href: "/demo-school", name: "The school", type: "EDUCATION", image: "/demo-images/school-classroom.jpg", description: "A warm place for stories, people, programs, and notices." },
+  { href: "/demo-restaurant", name: "The restaurant", type: "HOSPITALITY", image: "/demo-images/restaurant-hero.jpg", description: "A menu, a story, and a table visitors want to come back to." },
+  { href: "/demo-clothing-store", name: "The clothing store", type: "RETAIL", image: "/demo-images/clothing-hero.jpg", description: "An editorial storefront for pieces worth discovering." },
+];
+
 export default function HomePage() {
-  return (
-    <main className="flex min-h-screen items-center justify-center bg-[#f4f7f3] px-6 py-16 text-[#18372f]">
-      <div className="w-full max-w-3xl">
-        <p className="mb-3 text-xs font-bold uppercase tracking-[0.3em] text-[#547a68]">Vyomnix CMS</p>
-        <h1 className="max-w-2xl text-4xl font-semibold tracking-tight sm:text-6xl">One place to manage content. A website to see it live.</h1>
-        <p className="mt-5 max-w-xl text-lg leading-8 text-[#53685d]">Explore three public website designs. Each one reads its own published content, notices, and contact messages from the CMS.</p>
-        <div className="mt-9 grid gap-4 sm:grid-cols-2">
-          <Link href="/demo-school" className="group rounded-2xl bg-[#173e32] p-6 text-white shadow-lg transition hover:-translate-y-1 hover:shadow-xl">
-            <span className="text-sm text-[#b9d5c3]">Public website</span>
-            <strong className="mt-3 block text-2xl">View Demo School <span aria-hidden="true" className="inline-block transition group-hover:translate-x-1">↗</span></strong>
-            <span className="mt-2 block text-sm leading-6 text-[#d4e4d8]">See the About page, published notices, and contact form.</span>
-          </Link>
-          <Link href="/demo-restaurant" className="group rounded-2xl bg-[#5a3428] p-6 text-white shadow-lg transition hover:-translate-y-1 hover:shadow-xl">
-            <span className="text-sm text-[#ead2bd]">Restaurant website</span>
-            <strong className="mt-3 block text-2xl">View Restaurant Demo <span aria-hidden="true" className="inline-block transition group-hover:translate-x-1">↗</span></strong>
-            <span className="mt-2 block text-sm leading-6 text-[#f1e1d5]">Explore menu items, updates, testimonials, and contact.</span>
-          </Link>
-          <Link href="/demo-clothing-store" className="group rounded-2xl bg-[#31594a] p-6 text-white shadow-lg transition hover:-translate-y-1 hover:shadow-xl">
-            <span className="text-sm text-[#c5dfd1]">Clothing store website</span>
-            <strong className="mt-3 block text-2xl">View Clothing Demo <span aria-hidden="true" className="inline-block transition group-hover:translate-x-1">↗</span></strong>
-            <span className="mt-2 block text-sm leading-6 text-[#d7e7dc]">See products, gallery, updates, and enquiries.</span>
-          </Link>
-          <Link href="/login" className="group rounded-2xl border border-[#cddbd0] bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
-            <span className="text-sm text-[#66806e]">Staff workspace</span>
-            <strong className="mt-3 block text-2xl">Open CMS Admin <span aria-hidden="true" className="inline-block transition group-hover:translate-x-1">↗</span></strong>
-            <span className="mt-2 block text-sm leading-6 text-[#53685d]">Edit drafts and publish changes to the demo website.</span>
-          </Link>
-        </div>
-      </div>
-    </main>
-  );
+  return <main className="min-h-screen bg-[#f6f5ef] text-[#17382c]">
+    <header className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-6 sm:px-10"><Link href="/" className="flex items-center gap-3 text-lg font-bold tracking-tight"><span className="grid size-11 place-items-center rounded-xl bg-[#173e32] font-serif text-2xl text-[#f2d5a0]">V</span>Vyomnix <span className="font-normal text-[#768a7a]">CMS</span></Link><Link href="/login" className="rounded-full border border-[#c6d7c9] bg-white px-5 py-3 text-sm font-semibold hover:bg-[#e7eee5]">Open admin <span aria-hidden="true">↗</span></Link></header>
+    <section className="mx-auto grid max-w-7xl gap-10 px-6 pb-16 pt-14 sm:px-10 lg:grid-cols-[1.1fr_.9fr] lg:items-end lg:pb-24 lg:pt-24"><div><p className="text-xs font-bold tracking-[.28em] text-[#9a7440]">ONE CMS. MANY EXPRESSIONS.</p><h1 className="mt-6 max-w-4xl font-serif text-[clamp(3.6rem,7vw,7.2rem)] leading-[.98] tracking-[-.07em]">Content that feels like <em className="font-normal text-[#5c8766]">your world.</em></h1></div><div className="max-w-lg lg:pb-3"><p className="text-lg leading-8 text-[#5e7565]">Design each website with its own character. Manage the words, images, notices, and enquiries from one clear workspace.</p><Link href="/login" className="mt-8 inline-flex items-center gap-8 rounded-md bg-[#173e32] px-6 py-4 text-sm font-semibold text-white shadow-lg shadow-[#173e32]/15 transition hover:-translate-y-1 hover:bg-[#245841]">Enter the CMS <span aria-hidden="true">↗</span></Link></div></section>
+    <section className="border-t border-[#dbe4d8] bg-[#fbfaf6] px-6 py-16 sm:px-10 lg:py-20"><div className="mx-auto max-w-7xl"><div className="mb-10 flex flex-wrap items-end justify-between gap-4"><div><p className="text-xs font-bold tracking-[.25em] text-[#a17843]">EXPLORE THE DEMOS</p><h2 className="mt-3 font-serif text-4xl tracking-[-.04em] sm:text-5xl">Three sites. Three distinct stories.</h2></div><p className="max-w-xs text-sm leading-6 text-[#718375]">Each preview is connected to its own tenant and published CMS content.</p></div><div className="grid gap-6 md:grid-cols-3">{demos.map((demo, index) => <Link key={demo.href} href={demo.href} className="group overflow-hidden rounded-md border border-[#dde5db] bg-white shadow-[0_15px_35px_rgba(20,60,40,.07)] transition hover:-translate-y-1 hover:shadow-[0_22px_44px_rgba(20,60,40,.13)]"><div className="aspect-[4/4.5] overflow-hidden bg-[#d5e2d2]"><div className="h-full w-full bg-cover bg-center transition duration-700 group-hover:scale-105" style={{ backgroundImage: `url("${demo.image}")` }} role="img" aria-label={demo.name} /></div><div className="p-6"><div className="flex items-center justify-between text-[11px] font-bold tracking-[.18em] text-[#8c744d]"><span>{demo.type}</span><span>0{index + 1} / 03</span></div><h3 className="mt-4 font-serif text-3xl tracking-[-.04em]">{demo.name}</h3><p className="mt-2 min-h-12 text-sm leading-6 text-[#64786b]">{demo.description}</p><span className="mt-5 inline-flex items-center gap-7 border-b border-[#204b35] pb-1 text-sm font-bold">View website <span className="transition group-hover:translate-x-1" aria-hidden="true">↗</span></span></div></Link>)}</div></div></section>
+    <footer className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-8 text-xs text-[#778679] sm:px-10"><span>Vyomnix CMS · Made for content that changes and grows.</span><Link href="/login" className="font-semibold text-[#24553b] hover:underline">Admin sign in ↗</Link></footer>
+  </main>;
 }

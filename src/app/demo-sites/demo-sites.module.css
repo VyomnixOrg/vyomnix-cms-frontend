@@ -6,3 +6,44 @@
 .site{scroll-behavior:smooth}.site :is(a,button,input,textarea):focus-visible{outline:3px solid var(--accent);outline-offset:4px}.header{background:color-mix(in srgb,var(--paper) 94%,white);backdrop-filter:blur(12px)}.brand{transition:opacity .2s ease}.brand:hover{opacity:.72}.heroVisual{background-size:cover!important;background-position:center!important}.heroVisual:after{background:linear-gradient(180deg,#0001 35%,#0008)}.visualWord{font-size:clamp(90px,13vw,210px);opacity:.83}.primary,.headerCta,.underlined,.story a,.itemVisual,.itemInfo,.noticeGrid article{transition:transform .25s ease,background-color .25s ease,box-shadow .25s ease,color .25s ease}.primary:hover{transform:translateY(-3px);box-shadow:0 12px 24px #0002}.item:hover .itemVisual{transform:translateY(-4px);box-shadow:0 18px 34px #0002}.itemVisual{background-size:cover!important;background-position:center!important}.itemVisual:after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(transparent,#0002);pointer-events:none}.itemVisual span{z-index:1;box-shadow:0 4px 16px #0002}.storyVisual{grid-column:1/-1;height:clamp(300px,42vw,580px);background-size:cover;background-position:center;position:relative;margin-top:25px}.restaurant .storyVisual{background-position:center 55%}.storyVisual:after{content:"";position:absolute;inset:0;border:1px solid #0001;pointer-events:none}.noticeGrid article:hover{transform:translateY(-3px);box-shadow:0 12px 30px #0001}.formShell{box-shadow:0 24px 65px #0003}.form input,.form textarea{border-radius:2px}.form button:hover{filter:brightness(1.12)}
 @media(max-width:650px){.storyVisual{grid-column:1;height:290px;margin-top:0}.visualWord{font-size:100px}.heroVisual{min-height:390px}}
 @media(prefers-reduced-motion:reduce){.site *{scroll-behavior:auto!important;transition:none!important}}
+
+/* Full site navigation and footer. Each demo keeps its own palette. */
+.site section[id]{scroll-margin-top:105px}
+.header{position:sticky;top:0;z-index:20;min-height:84px;height:auto;background:color-mix(in srgb,var(--paper) 94%,white);box-shadow:0 9px 28px #00000012}
+.brand{display:flex;flex-direction:column;gap:5px;line-height:1;white-space:nowrap}
+.brand small{font-family:Arial,Helvetica,sans-serif;font-size:9px;font-weight:700;letter-spacing:.18em;color:var(--accent)}
+.clothing .brand small{font-size:8px;letter-spacing:.2em}
+.header .desktopNav a{position:relative;padding:8px 0}
+.header .desktopNav a:after{content:"";position:absolute;left:0;right:0;bottom:2px;height:1px;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .2s ease}
+.header .desktopNav a:hover:after{transform:scaleX(1)}
+.headerActions{display:flex;align-items:center;gap:16px}
+.header .headerCta{border:1px solid var(--ink);background:var(--ink);color:var(--paper);padding:13px 18px;white-space:nowrap;box-shadow:0 10px 22px #0002}
+.header .headerCta:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.mobileMenu{display:none;position:relative}
+.mobileMenu summary{list-style:none;cursor:pointer;white-space:nowrap;border:1px solid #0003;padding:12px 15px;font-size:12px;font-weight:800}
+.mobileMenu summary::-webkit-details-marker{display:none}
+.mobileMenu summary span{margin-left:8px}
+.header .mobileMenu nav{position:absolute;right:0;top:calc(100% + 14px);display:flex;flex-direction:column;gap:0;width:230px;border:1px solid #0002;background:var(--paper);padding:8px;box-shadow:0 22px 45px #0003}
+.header .mobileMenu nav a{padding:12px 10px;font-size:13px}
+.header .mobileMenu nav a:hover{background:var(--panel)}
+.heroCopy{padding-top:clamp(70px,8vw,130px);padding-bottom:45px}
+.heroVisual{box-shadow:inset 0 0 0 1px #0001}
+.primary{box-shadow:0 14px 25px #0002}
+.itemVisual{overflow:hidden}
+.itemInfo{padding-top:24px}
+.footer{display:block;padding:0 max(5vw,24px);background:var(--ink);color:#e5ded5}
+.footerInner{max-width:1400px;margin:auto;padding:75px 0 65px;display:grid;grid-template-columns:1.45fr .7fr .85fr;gap:7vw}
+.footerBrand{display:inline-block;font-family:Georgia,serif;font-size:31px;font-weight:700;letter-spacing:-.06em;line-height:1.1}
+.clothing .footerBrand{font-family:Arial,Helvetica,sans-serif;font-size:23px;font-weight:800;letter-spacing:.15em}
+.footerIntro p{max-width:360px;margin-top:22px!important;color:#fffd;font-size:14px;line-height:1.8}
+.footer .footerCall{display:inline-flex;align-items:center;gap:20px;margin-top:25px;padding-bottom:7px;border-bottom:1px solid var(--panel);font-size:13px;font-weight:700}
+.footer h2{margin:5px 0 22px;font-size:11px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:#f0c7ad}
+.clothing .footer h2{color:#b6d3c1}
+.footer nav,.footerContact{display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+.footer nav a,.footerContact a,.footerContact span{font-size:13px;line-height:1.5;color:#fffD}
+.footer a:hover{color:#fff}
+.footerBottom{max-width:1400px;margin:auto;padding:24px 0;border-top:1px solid #ffffff30;display:flex;align-items:center;justify-content:space-between;gap:20px;color:#fffa;font-size:12px}
+.footerBottom div{display:flex;gap:25px}
+.footerBottom a{font-size:12px}
+@media(max-width:900px){.header .desktopNav{display:none}.mobileMenu{display:block}.footerInner{gap:35px}}
+@media(max-width:650px){.header{min-height:74px}.header .headerCta{display:none}.footerInner{grid-template-columns:1fr 1fr;gap:42px 22px;padding:58px 0}.footerIntro{grid-column:1/-1}.footerBottom{align-items:flex-start;flex-direction:column}.footerBottom div{gap:18px}}

@@ -53,9 +53,9 @@ const social = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630
   <circle cx="1050" cy="-70" r="400" fill="#25b9f1" opacity=".09"/>
   <circle cx="80" cy="690" r="320" fill="#25b9f1" opacity=".07"/>
   <image href="data:image/svg+xml;base64,${iconData}" x="90" y="105" width="300" height="300"/>
-  <text x="426" y="254" fill="#ffffff" font-family="Arial,Helvetica,sans-serif" font-size="84" font-weight="700" letter-spacing="-4">Vyomnix</text>
-  <text x="431" y="322" fill="#55cafa" font-family="Arial,Helvetica,sans-serif" font-size="36" font-weight="700" letter-spacing="8">CONTENT STUDIO</text>
+  <text x="426" y="254" fill="#ffffff" font-family="Arial,Helvetica,sans-serif" font-size="88" font-weight="700" letter-spacing="-4">Vinyas</text>
+  <text x="431" y="322" fill="#55cafa" font-family="Arial,Helvetica,sans-serif" font-size="34" font-weight="700" letter-spacing="7">CMS BY VYOMNIX</text>
   <text x="100" y="500" fill="#d2e6f5" font-family="Arial,Helvetica,sans-serif" font-size="31">One CMS. Many expressions.</text>
 </svg>`;
 await sharp(Buffer.from(social)).png().toFile(path.join(root, "src/app/opengraph-image.png"));
-console.log("Generated Vyomnix web and mobile brand assets.");
+console.log("Generated Vinyas web and mobile brand assets.");

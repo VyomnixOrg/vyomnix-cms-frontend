@@ -1,4 +1,4 @@
-# Vyomnix CMS web admin
+# Vinyas web admin
 
 The web admin provides sign-in, a dashboard, content type definitions, and draft and publish controls for entries.
 

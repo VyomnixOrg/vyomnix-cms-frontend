@@ -4,7 +4,7 @@ import { ContactForm } from "./contact-form";
 import styles from "./demo-school.module.css";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Demo School | Vyomnix CMS Preview", description: "A live school website preview powered by published Vyomnix CMS content." };
+export const metadata: Metadata = { title: "Demo School | Vinyas Preview", description: "A live school website preview powered by published Vinyas content." };
 
 type PublishedEntry = { data: Record<string, unknown>; publishedAt: string };
 type PublishedNotice = { id: string; title: string; body: string; imageUrl: string | null; publishedAt: string };
@@ -60,8 +60,8 @@ export default async function DemoSchoolPage() {
     <header className={styles.header}>
       <div className={styles.headerInner}>
         <Link href="/demo-school" className={styles.brand} aria-label="Demo School home"><span className={styles.brandMark}>D<span>✦</span></span><span>Demo<br /><strong>School</strong></span></Link>
-        <nav aria-label="Main navigation"><a href="#about">About</a><a href="#programs">Programs</a><a href="#team">Our team</a><a href="#notices">Notices</a><a href="#contact">Contact</a></nav>
-        <Link href="/login" className={styles.adminLink}>CMS admin <span aria-hidden="true">↗</span></Link>
+        <nav aria-label="Main navigation" className={styles.desktopNav}><a href="#about">About</a>{programs.length > 0 && <a href="#programs">Programs</a>}{staff.length > 0 && <a href="#team">Our team</a>}<a href="#notices">Notices</a><a href="#contact">Contact</a></nav>
+        <div className={styles.headerActions}><a href="#contact" className={styles.adminLink}>Get in touch <span aria-hidden="true">↗</span></a><details className={styles.mobileMenu}><summary aria-label="Open school navigation">Menu <span aria-hidden="true">☰</span></summary><nav aria-label="Mobile navigation"><a href="#about">About</a>{programs.length > 0 && <a href="#programs">Programs</a>}{staff.length > 0 && <a href="#team">Our team</a>}<a href="#notices">Notices</a><a href="#contact">Contact</a><Link href="/login">CMS admin ↗</Link></nav></details></div>
       </div>
     </header>
 
@@ -112,6 +112,6 @@ export default async function DemoSchoolPage() {
       <section id="contact" className={styles.contactSection}><div className={styles.contactInner}><div className={styles.contactCopy}><p className={styles.sectionLabel}>06 / SAY HELLO</p><h2>Let&apos;s start a conversation.</h2><p>Have a question for the school? Send a message here. Staff will see it in the CMS contact inbox.</p>{contactInfo && <div className={styles.contactDetails}>{text(contactInfo.email) && <p><strong>Email</strong><span>{text(contactInfo.email)}</span></p>}{text(contactInfo.phone) && <p><strong>Phone</strong><span>{text(contactInfo.phone)}</span></p>}{text(contactInfo.address) && <p><strong>Visit us</strong><span>{text(contactInfo.address)}</span></p>}{text(contactInfo.hours) && <p><strong>Office hours</strong><span>{text(contactInfo.hours)}</span></p>}</div>}<div className={styles.contactAccent} aria-hidden="true">✳</div></div><div className={styles.formCard}><h3>Send us a message</h3><p>We&apos;ll get back to you as soon as we can.</p><ContactForm /></div></div></section>
       {error && <p className={styles.apiError} role="alert">The CMS API is temporarily unavailable, so the latest published content could not be loaded.</p>}
     </main>
-    <footer className={styles.footer}><div><strong>Demo School</strong><span>A public website preview powered by Vyomnix CMS.</span></div><Link href="/">Back to Vyomnix CMS</Link></footer>
+    <footer className={styles.footer}><div className={styles.footerInner}><div className={styles.footerIntro}><Link href="/demo-school" className={styles.footerBrand}><span className={styles.brandMark}>D<span>✦</span></span><span>Demo<br /><strong>School</strong></span></Link><p>A welcoming place for curious minds, meaningful learning, and a connected school community.</p></div><div><h2>Explore</h2><nav aria-label="Footer school navigation"><a href="#about">About our school</a>{programs.length > 0 && <a href="#programs">Programs</a>}{staff.length > 0 && <a href="#team">Our team</a>}<a href="#notices">Notices</a><a href="#contact">Contact</a></nav></div><div><h2>Get in touch</h2><div className={styles.footerContact}>{text(contactInfo?.email) && <a href={`mailto:${text(contactInfo?.email)}`}>{text(contactInfo?.email)}</a>}{text(contactInfo?.phone) && <a href={`tel:${text(contactInfo?.phone)}`}>{text(contactInfo?.phone)}</a>}{text(contactInfo?.address) && <span>{text(contactInfo?.address)}</span>}{!text(contactInfo?.email) && !text(contactInfo?.phone) && !text(contactInfo?.address) && <a href="#contact">Send us a message ↗</a>}</div></div></div><div className={styles.footerBottom}><span>Demo School · A Vinyas live site preview</span><div><Link href="/">Explore Vinyas</Link><Link href="/login">CMS admin ↗</Link></div></div></footer>
   </div>;
 }

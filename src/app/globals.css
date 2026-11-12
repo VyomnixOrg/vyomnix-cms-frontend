@@ -123,3 +123,20 @@
     @apply bg-background text-foreground;
   }
 }
+
+.cms-workspace {
+  --card: #fffefb;
+  --background: #f5f6f2;
+  --border: #dce6dc;
+  --muted: #edf3ec;
+  --muted-foreground: #66796b;
+  --primary: #184b35;
+  --primary-foreground: #fffdf4;
+  --ring: #418361;
+}
+.cms-workspace main h1 { letter-spacing: -.04em; line-height: 1.15; }
+.cms-workspace main h2 { letter-spacing: -.025em; }
+.cms-workspace main section, .cms-workspace main [class*="rounded-xl"][class*="border"] { box-shadow: 0 8px 26px rgb(24 64 44 / 0.035); }
+.cms-workspace main :is(a, button, input, select, textarea, summary):focus-visible { outline: 3px solid #7ba88a; outline-offset: 3px; }
+.cms-workspace main :is(input, select, textarea) { min-height: 39px; }
+.cms-workspace main :is(input, select, textarea):focus { border-color: #6e9d79; }

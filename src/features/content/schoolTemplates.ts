@@ -51,6 +51,24 @@ export const schoolTemplates: SchoolTemplate[] = [
     { key: "caption", label: "Caption", type: "text", required: false },
     { key: "displayOrder", label: "Display order", type: "number", required: false },
   ] },
+  { name: "Menu items", slug: "menu-items", mode: "collection", description: "Restaurant dishes and drinks, with prices and photos.", entryLabel: "menu item", icon: "◍", fields: [
+    { key: "name", label: "Item name", type: "text", required: true },
+    { key: "summary", label: "Description", type: "longText", required: true },
+    { key: "price", label: "Price", type: "number", required: true },
+    { key: "currency", label: "Currency code", type: "text", required: false },
+    { key: "category", label: "Category", type: "text", required: false },
+    { key: "photo", label: "Photo", type: "image", required: false },
+    { key: "displayOrder", label: "Display order", type: "number", required: false },
+  ] },
+  { name: "Products", slug: "products", mode: "collection", description: "Clothing and store products, with prices and photos.", entryLabel: "product", icon: "◇", fields: [
+    { key: "name", label: "Product name", type: "text", required: true },
+    { key: "summary", label: "Description", type: "longText", required: true },
+    { key: "price", label: "Price", type: "number", required: true },
+    { key: "currency", label: "Currency code", type: "text", required: false },
+    { key: "category", label: "Category", type: "text", required: false },
+    { key: "photo", label: "Product photo", type: "image", required: false },
+    { key: "displayOrder", label: "Display order", type: "number", required: false },
+  ] },
 ];
 
 export const templateForSlug = (slug: string) => schoolTemplates.find(template => template.slug === slug);

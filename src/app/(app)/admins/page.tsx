@@ -79,7 +79,7 @@ export default function AdminsPage() {
   }
 
   return <div className="space-y-8">
-    <header><p className="mb-1 text-xs font-semibold uppercase tracking-widest text-muted-foreground">Superadmin workspace</p><h1 className="text-3xl font-semibold">Admins & tenants</h1><p className="mt-2 text-sm text-muted-foreground">See who manages each website and create an admin for an existing or new tenant.</p></header>
+    <header><p className="mb-1 text-xs font-semibold uppercase tracking-widest text-muted-foreground">Vinyas platform</p><h1 className="text-3xl font-semibold">Admins & tenants</h1><p className="mt-2 text-sm text-muted-foreground">Your platform account is separate from every website. Review tenants and create an admin for an existing or new site.</p></header>
     {error && <p role="alert" className="rounded-lg border border-destructive/20 bg-destructive/10 p-4 text-sm text-destructive">{error}</p>}
     <div className="grid gap-3 sm:grid-cols-2"><div className="rounded-xl border bg-card p-5"><UsersRound className="mb-3 size-5 text-emerald-800" /><p className="text-sm text-muted-foreground">Admin accounts</p><strong className="text-3xl">{admins.total}</strong></div><div className="rounded-xl border bg-card p-5"><KeyRound className="mb-3 size-5 text-emerald-800" /><p className="text-sm text-muted-foreground">Tenants</p><strong className="text-3xl">{tenants.length}</strong></div></div>
 

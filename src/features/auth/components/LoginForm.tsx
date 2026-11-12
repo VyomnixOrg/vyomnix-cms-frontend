@@ -50,7 +50,7 @@ export function LoginForm() {
       const { accessToken } = await loginUser(result.data);
       const user = await getCurrentUser();
       setSession(accessToken, user);
-      router.replace("/dashboard");
+      router.replace(user.role === "superadmin" ? "/admins" : "/dashboard");
     } catch (error) {
       setFormError(getErrorMessage(error));
     } finally {

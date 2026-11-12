@@ -9,12 +9,13 @@ import Image from "next/image";
 export default function AuthLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
   const status = useAuthStore((state) => state.status);
+  const user = useAuthStore((state) => state.user);
 
   useEffect(() => {
     if (status === "authenticated") {
-      router.replace("/dashboard");
+      router.replace(user?.role === "superadmin" ? "/admins" : "/dashboard");
     }
-  }, [status, router]);
+  }, [status, user?.role, router]);
 
   return (
     <main className="grid min-h-svh bg-[#f5f6f2] lg:grid-cols-[1fr_1fr]">

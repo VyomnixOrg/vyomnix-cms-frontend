@@ -17,7 +17,7 @@ The editor warns about unsaved changes and rejects a save if another editor chan
 
 Open **Notices** to draft announcements, attach images, and manually publish them to the public notices API. Published revisions can be restored into a draft. Open **Inbox** to review website contact messages, mark them new/read/resolved, add private staff notes, or delete them. The dashboard shows the number of new contacts.
 
-After an existing admin is granted the superadmin role using the backend's `admin:grant-superadmin` command, sign out and back in. **Admins & tenants** appears in the navigation. Superadmins can view tenant activity counts, search and filter admins, create tenant admins, change an ordinary admin's password, and change their own password using the current one. A password change signs that account out of web and mobile sessions. The new password for another admin is displayed only in the confirmation; copy it and share it securely.
+Create a separate Vinyas platform superadmin with the backend's `admin:setup-superadmin` command. It signs in through the same `/login` page and opens **Admins & tenants** without belonging to a demo tenant. Superadmins can view tenant activity counts, search and filter admins, create tenant admins, change an ordinary admin's password, and change their own password using the current one. A password change signs that account out of its sessions. The new password for another admin is displayed only in the confirmation; copy it and share it securely.
 
 ## Public demo website
 

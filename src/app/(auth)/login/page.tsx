@@ -12,6 +12,7 @@ export default function LoginPage() {
       </div>
 
       <LoginForm />
+      <p className="text-center text-sm text-muted-foreground">New to Vinyas? <Link href="/signup" className="font-semibold text-[#0b628f] underline">Create a workspace</Link></p>
       <p className="text-center text-xs text-muted-foreground"><Link href="/privacy" className="font-semibold text-[#0b628f] underline underline-offset-4 hover:text-[#084a70]">Privacy policy</Link><span aria-hidden="true" className="mx-2">·</span><Link href="/delete-account" className="font-semibold text-[#0b628f] underline underline-offset-4 hover:text-[#084a70]">Delete account</Link></p>
 
     </section>

@@ -3,11 +3,19 @@ import type { ApiResponse } from "@/common/types/api";
 import { useAuthStore } from "./store";
 import type { AuthResponse, LoginRequest, User } from "./types";
 
+export type SignupRequest = { name: string; email: string; password: string; workspaceName: string; workspaceSlug: string };
+export type SignupResponse = AuthResponse & { publicApiKey: string };
+
 export async function loginUser(payload: LoginRequest): Promise<AuthResponse> {
   const response = await apiClient.post<ApiResponse<AuthResponse>>(
     "/auth/login",
     payload
   );
+  return response.data.data;
+}
+
+export async function signupUser(payload: SignupRequest): Promise<SignupResponse> {
+  const response = await apiClient.post<ApiResponse<SignupResponse>>("/auth/signup", payload);
   return response.data.data;
 }
 

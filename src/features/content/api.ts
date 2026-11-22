@@ -1,8 +1,9 @@
 import { apiClient } from "@/common/services/apiClient";
 
-export type FieldType = "text" | "longText" | "number" | "boolean" | "date" | "image" | "images";
-export type Field = { key: string; label: string; type: FieldType; required: boolean };
-export type ContentType = { id: string; name: string; slug: string; mode: "single" | "collection"; fields: Field[] };
+export type FieldType = "text" | "longText" | "number" | "boolean" | "date" | "image" | "images" | "color" | "enum" | "media" | "reference" | "json" | "array" | "seo";
+export type FieldConfig = { options?: string[]; targetTypeId?: string; itemType?: FieldType };
+export type Field = { key: string; label: string; type: FieldType; required: boolean; config?: FieldConfig };
+export type ContentType = { id: string; name: string; description: string; slug: string; mode: "single" | "collection"; fields: Field[] };
 export type Revision = { number: number; data: Record<string, unknown>; publishedAt: string; publishedBy: string; publishedByName: string | null };
 export type ContentEntry = { id: string; typeId: string; slug: string; draftData: Record<string, unknown>; publishedData: Record<string, unknown> | null; publishedAt: string | null; updatedAt: string; version: number; revisions: Revision[] };
 export type Asset = { id: string; originalName: string; mimeType: string; size: number; url: string };
@@ -18,13 +19,14 @@ export async function graph<T>(query: string, variables: Record<string, unknown>
   if (!response.data.data) throw new Error("Empty GraphQL response");
   return response.data.data;
 }
-const typeFields = "id name slug mode fields { key label type required }";
+const typeFields = "id name description slug mode fields { key label type required config }";
 const entryFields = "id typeId slug draftData publishedData publishedAt updatedAt version revisions { number data publishedAt publishedBy publishedByName }";
 export const listTypes = async () => (await graph<{ contentTypes: ContentType[] }>(`query { contentTypes { ${typeFields} } }`)).contentTypes;
 export const getType = async (id: string) => (await graph<{ contentType: ContentType | null }>(`query($id: ID!) { contentType(id: $id) { ${typeFields} } }`, { id })).contentType;
-export const createType = async (input: Omit<ContentType, "id">) => (await graph<{ createContentType: ContentType }>(`mutation($name: String!, $slug: String!, $mode: String!, $fields: [FieldInput!]!) { createContentType(name: $name, slug: $slug, mode: $mode, fields: $fields) { ${typeFields} } }`, input)).createContentType;
+export const createType = async (input: Omit<ContentType, "id" | "description"> & { description?: string }) => (await graph<{ createContentType: ContentType }>(`mutation($name: String!, $description: String, $slug: String!, $mode: String!, $fields: [FieldInput!]!) { createContentType(name: $name, description: $description, slug: $slug, mode: $mode, fields: $fields) { ${typeFields} } }`, input)).createContentType;
 export const updateType = async (id: string, name: string, fields: Field[]) => (await graph<{ updateContentType: ContentType }>(`mutation($id: ID!, $name: String!, $fields: [FieldInput!]!) { updateContentType(id: $id, name: $name, fields: $fields) { ${typeFields} } }`, { id, name, fields })).updateContentType;
 export const deleteType = async (id: string) => (await graph<{ deleteContentType: boolean }>(`mutation($id: ID!) { deleteContentType(id: $id) }`, { id })).deleteContentType;
+export const regeneratePublicApiKey = async () => (await graph<{ regeneratePublicApiKey: string }>("mutation { regeneratePublicApiKey }")).regeneratePublicApiKey;
 export const listEntries = async (typeId: string) => (await graph<{ entries: ContentEntry[] }>(`query($typeId: ID!) { entries(typeId: $typeId) { ${entryFields} } }`, { typeId })).entries;
 export const getEntry = async (id: string) => (await graph<{ entry: ContentEntry | null }>(`query($id: ID!) { entry(id: $id) { ${entryFields} } }`, { id })).entry;
 export const createEntry = async (typeId: string, slug: string, data: Record<string, unknown>) => (await graph<{ createEntry: ContentEntry }>(`mutation($typeId: ID!, $slug: String!, $data: JSON!) { createEntry(typeId: $typeId, slug: $slug, data: $data) { ${entryFields} } }`, { typeId, slug, data })).createEntry;

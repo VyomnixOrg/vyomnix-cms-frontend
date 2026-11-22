@@ -3,6 +3,7 @@ import { AuthBootstrap } from "@/features/auth/AuthBootstrap";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
   title: "Vinyas | CMS by Vyomnix",
   description: "Vinyas is the content management system by Vyomnix. Manage and publish website content from one workspace.",
   applicationName: "Vinyas",

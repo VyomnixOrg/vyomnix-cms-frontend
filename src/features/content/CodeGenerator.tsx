@@ -22,10 +22,12 @@ export function CodeGenerator({ model }: { model: ContentType }) {
   const [tenantSlug, setTenantSlug] = useState(""); const [error, setError] = useState(""); const [copied, setCopied] = useState("");
   const [allowed, setAllowed] = useState<boolean | null>(null);
   const [protocol, setProtocol] = useState<"REST" | "GraphQL">("REST"); const [language, setLanguage] = useState<"JavaScript" | "TypeScript">("TypeScript");
+  const fieldsSignature = `${model.id}:${model.fields.map(f => f.key).join(",")}`;
+  const [previousFieldsSignature, setPreviousFieldsSignature] = useState(fieldsSignature);
   const [selected, setSelected] = useState<string[]>(model.fields.map(f => f.key)); const [filterField, setFilterField] = useState(""); const [filterValue, setFilterValue] = useState("");
   const [sortField, setSortField] = useState("publishedAt"); const [sortDirection, setSortDirection] = useState("desc"); const [page, setPage] = useState(0); const [limit, setLimit] = useState(20); const [populate, setPopulate] = useState<string[]>([]);
   useEffect(() => { void graph<{ currentTenant: { slug: string }; workspaceSubscription: { status: string; plan: { features: string[] } } | null }>("query { currentTenant { slug } workspaceSubscription { status plan { features } } }").then(result => { setTenantSlug(result.currentTenant.slug); setAllowed(!result.workspaceSubscription || ["active", "trial"].includes(result.workspaceSubscription.status) && result.workspaceSubscription.plan.features.includes("codeGenerator")); }).catch(e => { setError(e instanceof Error ? e.message : "Could not load workspace"); setAllowed(false); }); }, []);
-  useEffect(() => { setSelected(model.fields.map(f => f.key)); setPopulate([]); }, [model.id, model.fields]);
+  if (fieldsSignature !== previousFieldsSignature) { setPreviousFieldsSignature(fieldsSignature); setSelected(model.fields.map(f => f.key)); setPopulate([]); }
   const relationshipFields = model.fields.filter(f => f.type === "reference" || f.type === "array" && f.config?.itemType === "reference");
   const sortable = model.fields.filter(f => ["text", "number", "date", "enum", "color"].includes(f.type));
   const filterable = model.fields.filter(f => ["text", "number", "boolean", "date", "enum", "reference", "color"].includes(f.type));

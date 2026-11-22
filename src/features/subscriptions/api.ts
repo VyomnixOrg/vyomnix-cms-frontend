@@ -1,0 +1,12 @@
+import { graph } from "@/features/content/api";
+export type PlanLimits = { models: number | null; entries: number | null; storageBytes: number | null; apiRequests: number | null };
+export type Plan = { id: string; name: string; code: string; active: boolean; monthlyPrice: number; yearlyPrice: number; currency: string; trialDays: number; limits: PlanLimits; features: string[] };
+export type History = { action: string; at: string; actorId: string | null; note: string; planId: string | null; status: string; endsAt: string | null };
+export type Subscription = { id: string; tenant: { id: string; name: string; slug: string }; plan: Plan; status: string; billingCycle: string; startsAt: string; endsAt: string; history: History[] };
+export type Dashboard = { items: Subscription[]; total: number; active: number; trial: number; expired: number; cancelled: number; suspended: number };
+const planFields = "id name code active monthlyPrice yearlyPrice currency trialDays limits{models entries storageBytes apiRequests} features";
+const subFields = `id tenant{id name slug} plan{${planFields}} status billingCycle startsAt endsAt history{action at actorId note planId status endsAt}`;
+export const listPlans = async () => (await graph<{ subscriptionPlans: Plan[] }>(`query{subscriptionPlans{${planFields}}}`)).subscriptionPlans;
+export const getDashboard = async (search: string, status: string) => (await graph<{ subscriptionDashboard: Dashboard }>(`query($search:String,$status:String){subscriptionDashboard(search:$search,status:$status){items{${subFields}} total active trial expired cancelled suspended}}`, { search, status })).subscriptionDashboard;
+export const savePlan = async (id: string | null, input: Omit<Plan, "id">) => (await graph<{ saveSubscriptionPlan: Plan }>(`mutation($id:ID,$input:PlanInput!){saveSubscriptionPlan(id:$id,input:$input){${planFields}}}`, { id, input })).saveSubscriptionPlan;
+export const setSubscription = async (input: { tenantId: string; planId: string; billingCycle: string; status: string; endsAt: string; note: string }) => (await graph<{ setWorkspaceSubscription: Subscription }>(`mutation($tenantId:ID!,$planId:ID!,$billingCycle:String!,$status:String!,$endsAt:String!,$note:String){setWorkspaceSubscription(tenantId:$tenantId,planId:$planId,billingCycle:$billingCycle,status:$status,endsAt:$endsAt,note:$note){${subFields}}}`, input)).setWorkspaceSubscription;

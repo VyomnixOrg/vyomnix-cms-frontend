@@ -6,6 +6,7 @@ import { Button } from "@/common/components/ui/button";
 import { ContentConflictError, createEntry, deleteEntry, deleteType, getEntry, getType, listAssets, listEntries, publishEntry, restoreRevision, saveDraft, unpublishEntry, updateType, uploadAsset, type Asset, type ContentEntry, type ContentType, type Field } from "@/features/content/api";
 import { FieldBuilder } from "@/features/content/FieldBuilder";
 import { ImageField } from "@/features/content/ImageField";
+import { CodeGenerator } from "@/features/content/CodeGenerator";
 import { slugFromText, templateForSlug } from "@/features/content/schoolTemplates";
 
 const inputClass = "w-full rounded-md border bg-background px-3 py-2 text-sm";
@@ -138,5 +139,6 @@ export default function TypePage() {
         {!entries.length && <Button variant="outline" disabled={busy} onClick={() => { if (window.confirm("Delete this empty content type?")) void act(async () => { await deleteType(typeId); window.location.href = "/content"; }, "Type deleted"); }}>Delete type</Button>}
       </div>
     </div></details>
+    <CodeGenerator model={type} />
   </div>;
 }

@@ -15,13 +15,21 @@ async function render(svg, size, destination) {
   await sharp(svg, { density: 300 }).resize(size, size).png().toFile(destination);
 }
 
+async function mobileMark(svg, canvasSize, markWidth, background, destination) {
+  const trimmed = await sharp(svg, { density: 300 }).trim().resize({ width: markWidth }).png().toBuffer();
+  const { width, height } = await sharp(trimmed).metadata();
+  const canvas = sharp({ create: { width: canvasSize, height: canvasSize, channels: 4, background } });
+  await canvas.composite([{ input: trimmed, left: Math.round((canvasSize - width) / 2), top: Math.round((canvasSize - height) / 2) }]).png().toFile(destination);
+}
+
 await Promise.all([
   render(icon, 512, path.join(root, "src/app/icon.png")),
   render(icon, 180, path.join(root, "src/app/apple-icon.png")),
-  sharp(icon, { density: 300 }).resize(1024, 1024).flatten({ background: "#f6f8fb" }).png().toFile(path.join(mobile, "icon.png")),
+  mobileMark(mark, 1024, 390, "#102f71", path.join(mobile, "icon.png")),
   render(icon, 512, path.join(mobile, "splash-icon.png")),
-  render(mark, 432, path.join(mobile, "android-icon-foreground.png")),
-  render(monochrome, 432, path.join(mobile, "android-icon-monochrome.png")),
+  mobileMark(mark, 432, 180, "#00000000", path.join(mobile, "android-icon-foreground.png")),
+  mobileMark(monochrome, 432, 180, "#00000000", path.join(mobile, "android-icon-monochrome.png")),
+  mobileMark(monochrome, 432, 238, "#00000000", path.join(mobile, "notification-icon.png")),
   render(icon, 48, path.join(mobile, "favicon.png")),
 ]);
 

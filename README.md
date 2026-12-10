@@ -2,6 +2,8 @@
 
 The web admin provides sign-in, a dashboard, content type definitions, and draft and publish controls for entries.
 
+The signed-in **User manual** is available at `/manual` from the desktop sidebar and mobile navigation. It covers workspace and platform roles, publishing, media, notices, inbox, API keys, subscriptions, and troubleshooting.
+
 Start the backend first using its README. Then run:
 
 ```bash
@@ -26,3 +28,7 @@ Open http://localhost:3000/demo-school, http://localhost:3000/demo-restaurant, o
 The demo page fetches public data on every request. The browser loads published images and submits contact messages through the same-origin public proxy. Unpublished images remain private and are only previewed in the admin with an authenticated request.
 
 The demo designs include locally hosted illustrative photos so their previews remain complete before editors upload content. Uploaded, published CMS images take priority where available. Photo source links and license notes are in [public/demo-images/CREDITS.md](public/demo-images/CREDITS.md).
+
+The demo pages read specific model API IDs, shown in the **Sections on your demo website** checklist under Content Models. For example, both the restaurant and clothing sites read `about-us`; a custom model with another API ID will not appear in that layout until the website is designed to use it. The checklist links directly to each model and shows whether it has a published entry.
+
+To populate the restaurant and clothing workspaces with sample About us, contact details, menu or products, gallery, testimonials, and a notice, run `scripts/seed-demo-sites.mjs` from the web container with `DEMO_RESTAURANT_PASSWORD` and `DEMO_CLOTHING_PASSWORD` set. The script uses the workspaces' normal admin and asset APIs, skips existing entries, and leaves custom models alone. It can target another API with `CMS_DEMO_API_URL`.

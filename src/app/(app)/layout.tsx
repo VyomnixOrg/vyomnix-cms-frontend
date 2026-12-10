@@ -1,7 +1,7 @@
 "use client";
 
 import { type ReactNode, useEffect, useState } from "react";
-import { LayoutDashboard, Layers3, Megaphone, Inbox, ExternalLink, Loader2, UsersRound, LogOut, Plus, CreditCard, KeyRound } from "lucide-react";
+import { LayoutDashboard, Layers3, Megaphone, Inbox, ExternalLink, Loader2, UsersRound, LogOut, Plus, CreditCard, KeyRound, BookOpenText } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
@@ -17,6 +17,8 @@ const navigation = [
 const adminNavigation = { href: "/admins", label: "Admins & tenants", icon: UsersRound };
 const subscriptionNavigation = { href: "/subscriptions", label: "Subscriptions", icon: CreditCard };
 const apiKeysNavigation = { href: "/settings/api-keys", label: "API keys", icon: KeyRound };
+const manualNavigation = { href: "/manual", label: "User manual", icon: BookOpenText };
+const platformRoutes = ["/admins", "/subscriptions", "/manual"];
 
 export default function ProtectedLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -26,10 +28,10 @@ export default function ProtectedLayout({ children }: { children: ReactNode }) {
   const [websiteHref, setWebsiteHref] = useState("");
   const [models, setModels] = useState<ContentType[]>([]);
   const isPlatformAdmin = user?.role === "superadmin";
-  const visibleNavigation = isPlatformAdmin ? [adminNavigation, subscriptionNavigation] : [...navigation, apiKeysNavigation];
+  const visibleNavigation = isPlatformAdmin ? [adminNavigation, subscriptionNavigation, manualNavigation] : [...navigation, apiKeysNavigation, manualNavigation];
 
   useEffect(() => { if (status === "unauthenticated") router.replace("/login"); }, [status, router]);
-  useEffect(() => { if (status !== "authenticated") return; if (isPlatformAdmin && !["/admins", "/subscriptions"].includes(pathname)) router.replace("/admins"); if (!isPlatformAdmin && ["/admins", "/subscriptions"].includes(pathname)) router.replace("/dashboard"); }, [status, isPlatformAdmin, pathname, router]);
+  useEffect(() => { if (status !== "authenticated") return; if (isPlatformAdmin && !platformRoutes.includes(pathname)) router.replace("/admins"); if (!isPlatformAdmin && ["/admins", "/subscriptions"].includes(pathname)) router.replace("/dashboard"); }, [status, isPlatformAdmin, pathname, router]);
   useEffect(() => { if (status === "authenticated" && !isPlatformAdmin) void graph<{ currentTenant: { slug: string; websiteUrl: string | null } | null }>("query { currentTenant { slug websiteUrl } }").then(result => {
     const tenant = result.currentTenant;
     setWebsiteHref(tenant?.websiteUrl || (tenant && ["demo-school", "demo-restaurant", "demo-clothing-store"].includes(tenant.slug) ? `/${tenant.slug}` : ""));
@@ -37,7 +39,7 @@ export default function ProtectedLayout({ children }: { children: ReactNode }) {
   useEffect(() => { if (status === "authenticated" && !isPlatformAdmin) void listTypes().then(setModels).catch(() => {}); }, [status, isPlatformAdmin, pathname]);
   if (status === "loading") return <main className="flex min-h-svh items-center justify-center"><Loader2 className="size-6 animate-spin text-blue-700" /></main>;
   if (status !== "authenticated") return null;
-  if ((isPlatformAdmin && !["/admins", "/subscriptions"].includes(pathname)) || (!isPlatformAdmin && ["/admins", "/subscriptions"].includes(pathname))) return null;
+  if ((isPlatformAdmin && !platformRoutes.includes(pathname)) || (!isPlatformAdmin && ["/admins", "/subscriptions"].includes(pathname))) return null;
 
   return <div className="cms-workspace min-h-screen bg-[#f5f7fb] text-[#172b4d]"><div className="mx-auto min-h-screen max-w-[1600px] lg:grid lg:grid-cols-[264px_minmax(0,1fr)]">
     <aside className="hidden border-r border-[#dce5f1] bg-[#ffffff] px-5 py-7 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:self-start lg:flex-col lg:overflow-y-auto">

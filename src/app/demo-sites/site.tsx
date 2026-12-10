@@ -25,7 +25,7 @@ function price(value: unknown, currency: unknown) {
 async function load(kind: Kind): Promise<{ data: PublicData | null; error: boolean }> {
   const { slug, itemSlug } = config[kind];
   try {
-    const response = await fetch(`${api}/public/graphql`, { method: "POST", headers: { "Content-Type": "application/json" }, cache: "no-store", body: JSON.stringify({ query: `query DemoSite($tenant: String!, $items: String!) {
+    const response = await fetch(`${api}/public/demo/${slug}/graphql`, { method: "POST", headers: { "Content-Type": "application/json" }, cache: "no-store", body: JSON.stringify({ query: `query DemoSite($tenant: String!, $items: String!) {
       about: publishedEntries(tenantSlug: $tenant, typeSlug: "about-us") { data }
       contact: publishedEntries(tenantSlug: $tenant, typeSlug: "contact-info") { data }
       items: publishedEntries(tenantSlug: $tenant, typeSlug: $items) { data }

@@ -13,7 +13,7 @@ const serverApi = process.env.CMS_API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_AP
 
 async function loadPublished(): Promise<{ data: PublicData | null; error: boolean }> {
   try {
-    const response = await fetch(`${serverApi}/public/graphql`, {
+    const response = await fetch(`${serverApi}/public/demo/demo-school/graphql`, {
       method: "POST", headers: { "Content-Type": "application/json" }, cache: "no-store",
       body: JSON.stringify({ query: `query DemoSchool {
         about: publishedEntries(tenantSlug: "demo-school", typeSlug: "about-us") { data publishedAt }

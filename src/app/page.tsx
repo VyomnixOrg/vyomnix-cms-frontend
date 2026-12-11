@@ -11,6 +11,7 @@ const navigation = [
   { href: "#workflow", label: "How it works" },
   { href: "#showcase", label: "Live websites" },
   { href: "#about", label: "About us" },
+  { href: "/guide", label: "Guide" },
 ];
 
 const demos = [
@@ -55,6 +56,6 @@ export default function HomePage() {
       <section className={styles.finalCta}><div className={styles.container}><div className={styles.finalInner} data-reveal><div><p className={styles.sectionLabelLight}>READY WHEN YOU ARE</p><h2>Your next update<br />starts here.</h2><p>Open your workspace to keep your website moving, or explore the live demos to see what Vinyas can become.</p></div><div className={styles.finalActions}><Link href="/login" className={styles.finalPrimary}>Open Vinyas <ArrowUpRight size={19} /></Link><Link href="#showcase" className={styles.finalSecondary}>View live websites <ArrowRight size={17} /></Link></div></div></div></section>
     </main>
 
-    <footer className={styles.footer}><div className={styles.container}><div className={styles.footerMain}><div className={styles.footerBrand}><Brand light /><p>Distinctive websites, thoughtfully managed. Vinyas brings content, images, notices, and messages together in one place.</p></div><div className={styles.footerColumn}><h2>Explore</h2><a href="#platform">The platform</a><a href="#workflow">How it works</a><a href="#showcase">Live websites</a><a href="#about">About Vinyas</a></div><div className={styles.footerColumn}><h2>Resources</h2><Link href="/login">Admin sign in</Link><Link href="/privacy">Privacy policy</Link><Link href="/delete-account">Request account deletion</Link><Link href="/manual">User manual <BookOpenText size={14} /></Link></div><div className={styles.footerColumn}><h2>Get in touch</h2><a href="mailto:info@vyomnix.com">info@vyomnix.com</a><span>Crafted by Vyomnix</span></div></div><div className={styles.footerBottom}><span>© {new Date().getUTCFullYear()} Vinyas. A CMS by Vyomnix.</span><a href="#top">Back to top ↑</a></div></div></footer>
+    <footer className={styles.footer}><div className={styles.container}><div className={styles.footerMain}><div className={styles.footerBrand}><Brand light /><p>Distinctive websites, thoughtfully managed. Vinyas brings content, images, notices, and messages together in one place.</p></div><div className={styles.footerColumn}><h2>Explore</h2><a href="#platform">The platform</a><a href="#workflow">How it works</a><a href="#showcase">Live websites</a><a href="#about">About Vinyas</a></div><div className={styles.footerColumn}><h2>Resources</h2><Link href="/guide">Client guide <BookOpenText size={14} /></Link><Link href="/login">Admin sign in</Link><Link href="/privacy">Privacy policy</Link><Link href="/delete-account">Request account deletion</Link></div><div className={styles.footerColumn}><h2>Get in touch</h2><a href="mailto:info@vyomnix.com">info@vyomnix.com</a><span>Crafted by Vyomnix</span></div></div><div className={styles.footerBottom}><span>© {new Date().getUTCFullYear()} Vinyas. A CMS by Vyomnix.</span><a href="#top">Back to top ↑</a></div></div></footer>
   </div>;
 }

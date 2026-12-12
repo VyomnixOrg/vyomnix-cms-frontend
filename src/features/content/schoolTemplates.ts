@@ -51,6 +51,13 @@ export const schoolTemplates: SchoolTemplate[] = [
     { key: "caption", label: "Caption", type: "text", required: false },
     { key: "displayOrder", label: "Display order", type: "number", required: false },
   ] },
+  { name: "Chefs", slug: "chefs", mode: "collection", description: "The restaurant’s culinary team and their stories.", entryLabel: "chef", icon: "◉", fields: [
+    { key: "name", label: "Full name", type: "text", required: true },
+    { key: "role", label: "Culinary role", type: "text", required: true },
+    { key: "bio", label: "Biography", type: "longText", required: false },
+    { key: "photo", label: "Portrait", type: "image", required: false },
+    { key: "displayOrder", label: "Display order", type: "number", required: false },
+  ] },
   { name: "Menu items", slug: "menu-items", mode: "collection", description: "Restaurant dishes and drinks, with prices and photos.", entryLabel: "menu item", icon: "◍", fields: [
     { key: "name", label: "Item name", type: "text", required: true },
     { key: "summary", label: "Description", type: "longText", required: true },

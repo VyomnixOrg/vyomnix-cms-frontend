@@ -8,7 +8,7 @@ import { schoolTemplates } from "@/features/content/schoolTemplates";
 
 const demoSections: Record<string, string[]> = {
   "demo-school": ["about-us", "head-message", "staff", "programs", "testimonials", "gallery", "contact-info"],
-  "demo-restaurant": ["about-us", "menu-items", "testimonials", "gallery", "contact-info"],
+  "demo-restaurant": ["about-us", "menu-items", "chefs", "testimonials", "gallery", "contact-info"],
   "demo-clothing-store": ["about-us", "products", "testimonials", "gallery", "contact-info"],
 };
 

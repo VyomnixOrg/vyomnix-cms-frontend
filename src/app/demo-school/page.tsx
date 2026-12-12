@@ -1,20 +1,30 @@
+/* eslint-disable @next/next/no-img-element -- Exported SVGs retain their original intrinsic dimensions. */
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
-import { ContactForm } from "./contact-form";
+import { ArrowRight, ArrowUp, ArrowUpRight, ChevronDown, Leaf, Search } from "lucide-react";
+import { ContactForm, UpdatesForm } from "./contact-form";
+import { MobileSchoolNavigation, ParentTestimonials, SchoolGallery, SchoolNotices } from "./school-sections";
+import { asset, images, ordered, publicImage, sampleFaq, sampleGallery, sampleNotices, samplePrograms, sampleStories, text, type PublishedEntry, type SchoolNotice } from "./school-content";
 import styles from "./demo-school.module.css";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Demo School | Vinyas Preview", description: "A live school website preview powered by published Vinyas content." };
+export const metadata: Metadata = {
+  title: "Demo School | Vinyas Preview",
+  description: "A place to learn and belong. Explore Demo School's programs, campus life, and admissions, powered by Vinyas.",
+};
 
-type PublishedEntry = { data: Record<string, unknown>; publishedAt: string };
-type PublishedNotice = { id: string; title: string; body: string; imageUrl: string | null; publishedAt: string };
-type PublicData = { about: PublishedEntry[]; head: PublishedEntry[]; staff: PublishedEntry[]; testimonials: PublishedEntry[]; contactInfo: PublishedEntry[]; programs: PublishedEntry[]; faq: PublishedEntry[]; gallery: PublishedEntry[]; publishedNotices: { items: PublishedNotice[] } };
+type PublicData = {
+  about: PublishedEntry[]; head: PublishedEntry[]; staff: PublishedEntry[];
+  testimonials: PublishedEntry[]; contactInfo: PublishedEntry[]; programs: PublishedEntry[];
+  faq: PublishedEntry[]; gallery: PublishedEntry[]; publishedNotices: { items: SchoolNotice[] };
+};
 const serverApi = process.env.CMS_API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000";
 
-async function loadPublished(): Promise<{ data: PublicData | null; error: boolean }> {
+async function loadPublished(): Promise<PublicData | null> {
   try {
     const response = await fetch(`${serverApi}/public/demo/demo-school/graphql`, {
-      method: "POST", headers: { "Content-Type": "application/json" }, cache: "no-store",
+      method: "POST", headers: { "Content-Type": "application/json" }, cache: "no-store", signal: AbortSignal.timeout(5000),
       body: JSON.stringify({ query: `query DemoSchool {
         about: publishedEntries(tenantSlug: "demo-school", typeSlug: "about-us") { data publishedAt }
         head: publishedEntries(tenantSlug: "demo-school", typeSlug: "head-message") { data publishedAt }
@@ -27,91 +37,165 @@ async function loadPublished(): Promise<{ data: PublicData | null; error: boolea
         publishedNotices(tenantSlug: "demo-school", limit: 12) { items { id title body imageUrl publishedAt } }
       }` }),
     });
-    if (!response.ok) throw new Error(`Public API returned ${response.status}`);
+    if (!response.ok) return null;
     const result = await response.json() as { data?: PublicData; errors?: unknown[] };
-    if (!result.data || result.errors?.length) throw new Error("Public content could not load");
-    return { data: result.data, error: false };
-  } catch { return { data: null, error: true }; }
+    return result.errors?.length ? null : result.data ?? null;
+  } catch { return null; }
 }
 
-function publicImage(value: unknown) {
-  return typeof value === "string" && /^\/public\/assets\/[a-f\d]{24}$/.test(value)
-    ? value : null;
+const navigation = [
+  ["Home", "#home"], ["About Us", "#about"], ["Academics", "#programs"],
+  ["School Life", "#gallery"], ["Notices and Events", "#notices"], ["FAQ", "#faq"], ["Contact Us", "#contact"],
+] as const;
+const statistics = [
+  ["25+", "Years of Learning", "f8c7c385dbd141c4.svg"],
+  ["1,200+", "Happy Learners", "b45d37705e56494b.svg"],
+  ["40+", "Dedicated Educators", "8bc02f99f5f5b9ae.svg"],
+  ["100%", "Safe & Supportive Campus", "6907d7df4a3975ba.svg"],
+];
+const values = [
+  ["Our Vision", "Independent thinkers with compassionate hearts.", "vision.svg"],
+  ["Our Mission", "Inquiry-led learning paired with personal care.", "values.svg"],
+  ["Our Values", "Curiosity, integrity, empathy, and stewardship.", "mission.svg"],
+];
+const benefits = [
+  ["Academic Excellence", "Inquiry-driven curriculum building deep conceptual mastery.", "fa02b1435db06ab3.svg"],
+  ["Experienced Faculty", "Caring educators who mentor each student personally.", "f35094467295d936.svg"],
+  ["Safe & Caring Environment", "Welcoming, supported campus with student wellness at heart.", "8fd20afcaa6536c0.svg"],
+  ["Holistic Development", "Balanced focus on sports, music, arts, and leadership.", "84245ea250aa3a10.svg"],
+  ["Modern Infrastructure", "Sunlit classrooms, science labs, library, and green fields.", "5942c6034cb5d566.svg"],
+  ["Supportive Community", "Strong parent–teacher partnerships and open communication.", "51f4728c582cc554.svg"],
+];
+const admissionSteps = [
+  ["Submit Enquiry", "Share your child's grade interest and contact details online."],
+  ["Complete Application", "Upload required documents and pick a preferred campus tour slot."],
+  ["Attend Interaction", "Meet our welcoming faculty for a friendly student conversation."],
+  ["Confirm Admission", "Finalize enrollment and join the Demo School family."],
+];
+
+function Brand({ footer = false }: { footer?: boolean }) {
+  return <Link href="#home" className={`${styles.brand} ${footer ? styles.footerBrand : ""}`} aria-label="Demo School home">
+    <span className={styles.brandMark}>D<span aria-hidden="true">✦</span></span>
+    <span><strong>Demo School</strong><small>Learn · Grow · Achieve</small></span>
+  </Link>;
 }
-function text(value: unknown, fallback = "") { return typeof value === "string" ? value.trim() : fallback; }
-function ordered(items: PublishedEntry[]) { return [...items].sort((a, b) => Number(a.data.displayOrder ?? 999) - Number(b.data.displayOrder ?? 999)); }
 
 export default async function DemoSchoolPage() {
-  const { data, error } = await loadPublished();
-  const about = data?.about[0];
-  const title = text(about?.data.title, "Welcome to Demo School") || "Welcome to Demo School";
-  const introduction = text(about?.data.description) || "A welcoming space for curious minds, good questions, and brighter futures. Explore what is happening in our school community.";
-  const photo = publicImage(about?.data.photo);
+  const data = await loadPublished();
+  const about = data?.about[0]?.data;
+  const introduction = text(about?.description, "At Demo School, we nurture curious minds, build confidence, and create a brighter future. Explore our programs from Early Years through +2.");
+  const title = text(about?.title);
   const head = data?.head[0]?.data;
   const staff = ordered(data?.staff ?? []);
-  const testimonials = ordered(data?.testimonials ?? []);
-  const programs = ordered(data?.programs ?? []);
-  const faq = ordered(data?.faq ?? []);
-  const gallery = ordered(data?.gallery ?? []);
-  const contactInfo = data?.contactInfo[0]?.data;
-  const notices = data?.publishedNotices.items ?? [];
+  const programs = ordered(data ? data.programs : samplePrograms);
+  const faq = ordered(data ? data.faq : sampleFaq);
+  const notices = (data ? data.publishedNotices.items : sampleNotices).map(notice => ({ ...notice, imageUrl: publicImage(notice.imageUrl) }));
+  const gallery = data ? ordered(data.gallery).flatMap(({ data: item }) => {
+    const image = publicImage(item.image);
+    return image ? [{ title: text(item.title, "School life"), image, caption: text(item.caption), category: text(item.category, "Campus Life") }] : [];
+  }) : sampleGallery;
+  const stories = data ? ordered(data.testimonials).map(({ data: item }) => ({ name: text(item.name), quote: text(item.quote), relationship: text(item.relationship), photo: publicImage(item.photo) })) : sampleStories;
+  const contact = data?.contactInfo[0]?.data;
+  const address = text(contact?.address, data ? "" : "123 Learning Lane, Green Valley");
+  const phone = text(contact?.phone, data ? "" : "+91 00000 00000");
+  const email = text(contact?.email, data ? "" : "admissions@demoschool.edu");
+  const hours = text(contact?.hours, data ? "" : "Mon – Fri, 8:00 AM – 4:00 PM");
+  const programImages = [images.earlyYears, images.primary, images.secondary, images.senior];
+  const contactRows = [
+    [address, "6d5d88c5e255fe6e.svg", undefined],
+    [phone, "37a05a8baf3d88ad.svg", `tel:${phone.replace(/[^+\d]/g, "")}`],
+    [email, "e44591a17c44d8ad.svg", `mailto:${email}`],
+    [hours, "c97d94b07a696aaa.svg", undefined],
+  ];
 
-  return <div className={styles.site}>
-    <header className={styles.header}>
-      <div className={styles.headerInner}>
-        <Link href="/demo-school" className={styles.brand} aria-label="Demo School home"><span className={styles.brandMark}>D<span>✦</span></span><span>Demo<br /><strong>School</strong></span></Link>
-        <nav aria-label="Main navigation" className={styles.desktopNav}><a href="#about">About</a>{programs.length > 0 && <a href="#programs">Programs</a>}{staff.length > 0 && <a href="#team">Our team</a>}<a href="#notices">Notices</a><a href="#contact">Contact</a></nav>
-        <div className={styles.headerActions}><a href="#contact" className={styles.adminLink}>Get in touch <span aria-hidden="true">↗</span></a><details className={styles.mobileMenu}><summary aria-label="Open school navigation">Menu <span aria-hidden="true">☰</span></summary><nav aria-label="Mobile navigation"><a href="#about">About</a>{programs.length > 0 && <a href="#programs">Programs</a>}{staff.length > 0 && <a href="#team">Our team</a>}<a href="#notices">Notices</a><a href="#contact">Contact</a><Link href="/login">CMS admin ↗</Link></nav></details></div>
+  return <div className={styles.site} id="home">
+    <a href="#main" className={styles.skipLink}>Skip to content</a>
+    <div className={styles.announcement}><div className={styles.announcementInner}><p><span>Admissions Open</span> Admissions Open for 2026–27 | Build a brighter future with us!</p><Link href="/demo-sites">A Vinyas demo <ArrowUpRight size={12} /></Link></div></div>
+    <header className={styles.header}><div className={styles.headerInner}>
+      <Brand />
+      <nav className={styles.desktopNav} aria-label="Main navigation">{navigation.map(([label, href]) => <a href={href} key={href}>{label}</a>)}</nav>
+      <div className={styles.headerActions}><a href="#notices" className={styles.searchButton} aria-label="Search school notices"><Search size={16} /></a><a href="#contact" className={styles.primaryAction}>Enquire Now <ArrowUpRight size={16} /></a>
+        <MobileSchoolNavigation links={navigation} />
       </div>
-    </header>
+    </div></header>
+    <main id="main">
+      <section className={styles.hero} aria-labelledby="hero-title">
+        <img className={styles.heroLeaf} src={asset("af5b237b645d09db.svg")} alt="" />
+        <div className={styles.heroInner}><div className={styles.heroCopy}>
+          <p className={styles.eyebrow}><Leaf size={14} aria-hidden="true" /> Welcome to Demo School</p>
+          <h1 id="hero-title">{title || <>A Place to Learn <br />and <em>Belong.</em></>}</h1>
+          <p className={styles.heroText}>{introduction}</p>
+          <a href="#about" className={styles.primaryAction}>Explore Our School <ArrowUpRight size={16} /></a>
+        </div><div className={styles.heroVisual}><Image src={images.hero} alt="Demo School campus with gardens and students arriving for the day" fill priority unoptimized sizes="(max-width: 800px) 100vw, 600px" /></div></div>
+      </section>
+      <div className={styles.stats}>{statistics.map(([number, label, icon]) => <div className={styles.stat} key={label}><span className={styles.statIcon}><img src={asset(icon)} alt="" /></span><span><strong>{number}</strong><small>{label}</small></span></div>)}</div>
 
-    <main>
-      <section className={styles.hero}>
-        <div className={styles.heroInner}>
-          <div className={styles.heroCopy}>
-            <p className={styles.eyebrow}><span className={styles.eyebrowDot} /> A place to learn and belong</p>
-            <h1>{title}</h1>
-            <p className={styles.heroText}>{introduction}</p>
-            <div className={styles.heroActions}><a href="#about" className={styles.primaryAction}>Explore our school <span aria-hidden="true">↗</span></a><a href="#contact" className={styles.secondaryAction}>Get in touch</a></div>
-          </div>
-          <div className={styles.heroVisual} role="img" aria-label="Colourful classroom ready for learning" style={{ backgroundImage: 'url("/demo-images/school-hero.jpg")' }}><div className={styles.visualCard} aria-hidden="true"><span className={styles.visualStar}>✳</span><span>Discover.<br />Learn.<br /><i>Grow.</i></span></div><span className={styles.visualBadge} aria-hidden="true">Every day<br />is a new start</span></div>
+      <section id="about" className={styles.aboutSection} aria-labelledby="about-title"><div className={styles.aboutInner}>
+        <div className={styles.aboutImage}><Image src={publicImage(about?.photo) ?? images.campus} alt="Demo School campus building and gardens" fill unoptimized={!publicImage(about?.photo)} sizes="(max-width: 800px) 100vw, 600px" /></div>
+        <div className={styles.aboutCopy}><h2 id="about-title">Growing Curious Minds <br />for a Better Tomorrow.</h2><p>{text(about?.description, "Demo School is more than just a school — it's a community where every child can thrive, explore their potential, and achieve their dreams.")}</p>
+          <div className={styles.valuesGrid}>{values.map(([name, description, icon]) => <article key={name}><img src={asset(icon)} alt="" /><h3>{name}</h3><p>{description}</p></article>)}</div>
+          <a href="#programs" className={styles.greenAction}>Learn More <ArrowRight size={16} /></a>
         </div>
-      </section>
+      </div></section>
 
-      <div className={styles.previewBar}><span className={styles.previewPill}>LIVE CMS PREVIEW</span><p>Publish an edit in the admin panel, then refresh this page to see it here.</p><Link href="/login">Open admin ↗</Link></div>
+      <section id="programs" className={styles.programSection} aria-labelledby="programs-title"><div className={styles.container}>
+        <div className={styles.sectionHeading}><h2 id="programs-title">Learning Beyond Classrooms.</h2><a href="#contact" className={styles.textLink}>View All Programs <ArrowRight size={16} /></a></div>
+        <div className={styles.programGrid}>{programs.map(({ data: item }, index) => <article className={styles.programCard} key={`${text(item.name)}-${index}`}>
+          <div className={`${styles.programImage} ${publicImage(item.photo) ? "" : styles[`programImage${index % 4}`]}`}><Image src={publicImage(item.photo) ?? programImages[index % 4]} alt={text(item.name, "Learning at Demo School")} fill unoptimized={!publicImage(item.photo)} sizes="(max-width: 640px) 100vw, (max-width: 1000px) 50vw, 290px" /></div>
+          <div className={styles.programCopy}>{text(item.age) && <span className={styles.programAge}>{text(item.age)}</span>}<h3>{text(item.name)}</h3><p>{text(item.summary)}</p><a href="#contact" className={styles.textLink}>Explore Program <ArrowRight size={14} /></a></div>
+        </article>)}</div>
+        {!programs.length && <p className={styles.emptyState}>Our programs will appear here when published. Contact the school for details.</p>}
+      </div></section>
 
-      <section id="about" className={`${styles.section} ${styles.aboutSection}`}>
-        <div className={styles.sectionHeading}><p className={styles.sectionLabel}>01 / OUR SCHOOL</p><h2>A little about us</h2></div>
-        <div className={styles.aboutGrid}>
-          <div className={styles.aboutText}><p className={styles.largeText}>{title}</p><p>{introduction}</p><a href="#contact" className={styles.textLink}>Ask us a question <span aria-hidden="true">↗</span></a></div>
-          <div className={styles.aboutArt} style={{ backgroundImage: `linear-gradient(135deg, rgba(23,62,50,.08), rgba(23,62,50,.4)), url("${photo ?? "/demo-images/school-classroom.jpg"}")` }}><span className={styles.aboutArtLabel}>Made for every learner <span aria-hidden="true">✦</span></span></div>
+      <section className={styles.benefitsSection} aria-labelledby="benefits-title"><div className={styles.container}><h2 id="benefits-title">Designed for holistic student <br />growth</h2><div className={styles.benefitsGrid}>{benefits.map(([name, description, icon]) => <article key={name}><img src={asset(icon)} alt="" /><div><h3>{name}</h3><p>{description}</p></div></article>)}</div></div></section>
+
+      <section id="gallery" className={styles.gallerySection} aria-label="School life gallery"><div className={styles.galleryContainer}><SchoolGallery photos={gallery} /></div></section>
+
+      <section id="admissions" className={styles.admissionsSection} aria-labelledby="admissions-title"><div className={styles.container}>
+        <div className={styles.admissionsBanner}><h2 id="admissions-title">Start Your Journey With Us.</h2><p>Admissions 2026–27</p><div><a href="#contact" className={styles.primaryAction}>Apply Now <ArrowUpRight size={16} /></a><a href="#admission-steps" className={styles.outlineAction}>Eligibility &amp; Dates</a></div></div>
+        <ol className={styles.admissionSteps} id="admission-steps">{admissionSteps.map(([name, description], index) => <li key={name}><span>Step {index + 1}</span><h3>{name}</h3><p>{description}</p></li>)}</ol>
+      </div></section>
+
+      <section id="notices" className={styles.updatesSection} aria-label="School notices and events"><div className={`${styles.container} ${styles.updatesGrid}`}>
+        <SchoolNotices notices={notices} />
+        <div id="events"><div className={styles.sectionHeading}><h2>Upcoming Events</h2><a href="#contact" className={styles.textLink}>Enquire <ArrowRight size={14} /></a></div>
+          {data ? <div className={styles.eventCard}><span className={styles.eventIcon}><Leaf size={22} /></span><div><h3>Come and see our school</h3><p>Meet our teachers and explore the campus. Contact the school for upcoming open days and events.</p><a href="#contact" className={styles.textLink}>Arrange a visit <ArrowRight size={14} /></a></div></div> : <>
+            <article className={styles.eventCard}><div className={styles.eventDate}><span>Jan</span><strong>18</strong></div><div><h3>Open House &amp; School Walk</h3><p>9:30 AM – 12:30 PM · Main Courtyard</p><p>Meet our faculty, tour classrooms, and explore student project exhibits.</p></div></article>
+            <article className={styles.eventCard}><div className={styles.eventDate}><span>Feb</span><strong>04</strong></div><div><h3>Annual Science &amp; Botany Exhibition</h3><p>10:00 AM – 3:00 PM · Discovery Hall</p><p>Student-led exhibits on renewable energy, robotics, and campus ecology.</p></div></article>
+            <p className={styles.sampleCaption}>Sample events for this website preview.</p>
+          </>}
         </div>
-      </section>
+      </div></section>
 
-      {head && <section className={styles.headSection}><div className={styles.headInner}><div className={styles.headPortrait} style={publicImage(head.photo) ? { backgroundImage: `url("${publicImage(head.photo)}")` } : undefined}><span>{text(head.name).slice(0, 1) || "✦"}</span></div><div><p className={styles.sectionLabel}>02 / FROM OUR HEAD</p><h2>A message from our head</h2><blockquote>“{text(head.message)}”</blockquote><p className={styles.headName}>{text(head.name)} <span>{text(head.role, "School leadership")}</span></p></div></div></section>}
+      {head && <section className={styles.leadershipSection}><div className={`${styles.container} ${styles.leadershipInner}`}>
+        {publicImage(head.photo) && <Image src={publicImage(head.photo)!} alt={text(head.name)} width={200} height={220} />}
+        <div><h2>A message from our head</h2><blockquote>“{text(head.message)}”</blockquote><p><strong>{text(head.name)}</strong> · {text(head.role, "School leadership")}</p></div>
+      </div></section>}
+      {staff.length > 0 && <section id="team" className={styles.teamSection}><div className={styles.container}><h2>Meet Our Team</h2><div className={styles.peopleGrid}>{staff.map(({ data: person }, index) => <article key={`${text(person.name)}-${index}`} className={styles.personCard}>
+        {publicImage(person.photo) ? <Image src={publicImage(person.photo)!} alt={text(person.name)} width={400} height={300} /> : <div className={styles.personInitial} aria-hidden="true">{text(person.name).slice(0, 1)}</div>}
+        <div><h3>{text(person.name)}</h3><p className={styles.personRole}>{text(person.role)}</p>{text(person.bio) && <p>{text(person.bio)}</p>}</div>
+      </article>)}</div></div></section>}
 
-      {programs.length > 0 && <section id="programs" className={styles.section}><div className={styles.sectionHeading}><p className={styles.sectionLabel}>WHAT WE OFFER</p><h2>Programs & opportunities</h2><p>Explore the ways to learn and grow with us.</p></div><div className={styles.programGrid}>{programs.map((entry, index) => { const item = entry.data; const image = publicImage(item.photo) ?? "/demo-images/school-classroom.jpg"; return <article className={styles.programCard} key={`${text(item.name)}-${index}`}><div className={styles.programImage} style={{ backgroundImage: `url("${image}")` }} role="img" aria-label={text(item.name)} /><div><span className={styles.programNumber}>{String(index + 1).padStart(2, "0")}</span><h3>{text(item.name)}</h3><p>{text(item.summary)}</p></div></article>; })}</div></section>}
+      <section className={styles.communitySection} aria-label="Parent stories and frequently asked questions"><div className={`${styles.container} ${styles.communityGrid}`}>
+        <ParentTestimonials stories={stories} />
+        <div id="faq"><h2>Frequently asked questions</h2><div className={styles.faqList}>{faq.map(({ data: item }, index) => <details key={`${text(item.question)}-${index}`} className={styles.faqItem} open={index === 0}>
+          <summary>{text(item.question)}<ChevronDown size={16} aria-hidden="true" /></summary><p>{text(item.answer)}</p>
+        </details>)}</div>{!faq.length && <p className={styles.emptyState}>Have a question? Our school team is happy to help.</p>}</div>
+      </div></section>
 
-      {staff.length > 0 && <section id="team" className={`${styles.section} ${styles.teamSection}`}><div className={styles.sectionHeading}><p className={styles.sectionLabel}>03 / THE PEOPLE</p><h2>Meet our team</h2><p>The people who make every school day count.</p></div><div className={styles.peopleGrid}>{staff.map((entry, index) => { const person = entry.data; const portrait = publicImage(person.photo); return <article className={styles.personCard} key={`${text(person.name)}-${index}`}><div className={styles.personPhoto} style={portrait ? { backgroundImage: `url("${portrait}")` } : undefined}>{!portrait && <span>{text(person.name).slice(0, 1)}</span>}</div><div className={styles.personInfo}><h3>{text(person.name)}</h3><p className={styles.personRole}>{text(person.role)}</p>{text(person.bio) && <p className={styles.personBio}>{text(person.bio)}</p>}</div></article>; })}</div></section>}
-
-      {testimonials.length > 0 && <section id="stories" className={styles.storiesSection}><div className={styles.storiesInner}><div className={styles.sectionHeading}><p className={styles.sectionLabel}>04 / OUR COMMUNITY</p><h2>Words from our community</h2></div><div className={styles.storiesGrid}>{testimonials.map((entry, index) => { const story = entry.data; const portrait = publicImage(story.photo); return <figure className={styles.storyCard} key={`${text(story.name)}-${index}`}><span className={styles.quoteMark} aria-hidden="true">“</span><blockquote>{text(story.quote)}</blockquote><figcaption><span className={styles.storyAvatar} style={portrait ? { backgroundImage: `url("${portrait}")` } : undefined} aria-hidden="true">{portrait ? "" : text(story.name).slice(0, 1)}</span><span><strong>{text(story.name)}</strong><span>{text(story.relationship)}</span></span></figcaption></figure>; })}</div></div></section>}
-
-      {gallery.length > 0 && <section id="gallery" className={styles.section}><div className={styles.sectionHeading}><p className={styles.sectionLabel}>LIFE AT OUR SCHOOL</p><h2>Gallery</h2></div><div className={styles.galleryGrid}>{gallery.map((entry, index) => { const item = entry.data; const image = publicImage(item.image); return image && <figure className={styles.galleryCard} key={`${text(item.title)}-${index}`}><div style={{ backgroundImage: `url("${image}")` }} role="img" aria-label={text(item.title)} /><figcaption><strong>{text(item.title)}</strong>{text(item.caption) && <span>{text(item.caption)}</span>}</figcaption></figure>; })}</div></section>}
-
-      <section id="notices" className={`${styles.section} ${styles.noticeSection}`}>
-        <div className={styles.sectionHeading}><p className={styles.sectionLabel}>05 / LATEST UPDATES</p><h2>School notices</h2><p>News and announcements, published directly from the CMS.</p></div>
-        {notices.length ? <div className={styles.noticeGrid}>{notices.map((notice, index) => <article className={styles.noticeCard} key={notice.id}>
-          {publicImage(notice.imageUrl) && <div className={styles.noticeImage} style={{ backgroundImage: `url("${publicImage(notice.imageUrl)}")` }} aria-hidden="true" />}
-          <div className={styles.noticeTop}><span>NOTICE {String(index + 1).padStart(2, "0")}</span><time dateTime={notice.publishedAt}>{new Date(notice.publishedAt).toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" })}</time></div>
-          <h3>{notice.title}</h3><p>{notice.body}</p><span className={styles.noticeArrow} aria-hidden="true">↗</span>
-        </article>)}</div> : <div className={styles.emptyNotices}>There are no published notices yet. Add one in the admin panel to see it here.</div>}
-      </section>
-
-      {faq.length > 0 && <section id="faq" className={`${styles.section} ${styles.faqSection}`}><div className={styles.sectionHeading}><p className={styles.sectionLabel}>GOOD TO KNOW</p><h2>Frequently asked questions</h2></div><div className={styles.faqList}>{faq.map((entry, index) => <details key={`${text(entry.data.question)}-${index}`} className={styles.faqItem}><summary>{text(entry.data.question)}</summary><p>{text(entry.data.answer)}</p></details>)}</div></section>}
-
-      <section id="contact" className={styles.contactSection}><div className={styles.contactInner}><div className={styles.contactCopy}><p className={styles.sectionLabel}>06 / SAY HELLO</p><h2>Let&apos;s start a conversation.</h2><p>Have a question for the school? Send a message here. Staff will see it in the CMS contact inbox.</p>{contactInfo && <div className={styles.contactDetails}>{text(contactInfo.email) && <p><strong>Email</strong><span>{text(contactInfo.email)}</span></p>}{text(contactInfo.phone) && <p><strong>Phone</strong><span>{text(contactInfo.phone)}</span></p>}{text(contactInfo.address) && <p><strong>Visit us</strong><span>{text(contactInfo.address)}</span></p>}{text(contactInfo.hours) && <p><strong>Office hours</strong><span>{text(contactInfo.hours)}</span></p>}</div>}<div className={styles.contactAccent} aria-hidden="true">✳</div></div><div className={styles.formCard}><h3>Send us a message</h3><p>We&apos;ll get back to you as soon as we can.</p><ContactForm /></div></div></section>
-      {error && <p className={styles.apiError} role="alert">The CMS API is temporarily unavailable, so the latest published content could not be loaded.</p>}
+      <section id="contact" className={styles.contactSection} aria-labelledby="contact-title"><div className={`${styles.container} ${styles.contactInner}`}>
+        <div className={styles.contactCopy}><h2 id="contact-title">Contact &amp; Enquiry</h2><address className={styles.contactDetails}>{contactRows.filter(([value]) => value).map(([value, icon, href]) => <p key={icon}><img src={asset(icon!)} alt="" />{href ? <a href={href}>{value}</a> : <span>{value}</span>}</p>)}{!contactRows.some(([value]) => value) && <p>Send an enquiry and our school team will get back to you.</p>}</address>
+          {address && <div className={styles.mapCard}><div><strong>Campus Location Preview</strong><p>Visitor entrance &amp; parking</p></div><a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`} target="_blank" rel="noreferrer" className={styles.greenAction}>Open Map <ArrowUpRight size={12} /></a></div>}
+        </div>
+        <div className={styles.formCard}><h3>Send Us a Message</h3><ContactForm /></div>
+      </div></section>
+      {!data && <p className={styles.apiError} role="status">The CMS is currently unavailable. Showing sample content for the Demo School preview.</p>}
     </main>
-    <footer className={styles.footer}><div className={styles.footerInner}><div className={styles.footerIntro}><Link href="/demo-school" className={styles.footerBrand}><span className={styles.brandMark}>D<span>✦</span></span><span>Demo<br /><strong>School</strong></span></Link><p>A welcoming place for curious minds, meaningful learning, and a connected school community.</p></div><div><h2>Explore</h2><nav aria-label="Footer school navigation"><a href="#about">About our school</a>{programs.length > 0 && <a href="#programs">Programs</a>}{staff.length > 0 && <a href="#team">Our team</a>}<a href="#notices">Notices</a><a href="#contact">Contact</a></nav></div><div><h2>Get in touch</h2><div className={styles.footerContact}>{text(contactInfo?.email) && <a href={`mailto:${text(contactInfo?.email)}`}>{text(contactInfo?.email)}</a>}{text(contactInfo?.phone) && <a href={`tel:${text(contactInfo?.phone)}`}>{text(contactInfo?.phone)}</a>}{text(contactInfo?.address) && <span>{text(contactInfo?.address)}</span>}{!text(contactInfo?.email) && !text(contactInfo?.phone) && !text(contactInfo?.address) && <a href="#contact">Send us a message ↗</a>}</div></div></div><div className={styles.footerBottom}><span>Demo School · A Vinyas live site preview</span><div><Link href="/">Explore Vinyas</Link><Link href="/login">CMS admin ↗</Link></div></div></footer>
+    <footer className={styles.footer}><div className={`${styles.container} ${styles.footerInner}`}>
+      <div className={styles.footerIntro}><Brand footer /><p>A welcoming place for curious minds, meaningful learning, and a connected school community.</p></div>
+      <nav aria-label="Footer quick links"><h2>Quick Links</h2>{navigation.slice(0, 4).map(([label, href]) => <a key={href} href={href}>{label}</a>)}<a href="#gallery">Gallery</a></nav>
+      <nav aria-label="Footer information"><h2>Information</h2><a href="#notices">Notices</a><a href="#events">Events</a><a href="#admissions">Admissions</a><a href="#contact">Contact</a><Link href="/login">CMS admin <ArrowUpRight size={12} /></Link></nav>
+      <div className={styles.footerContact}>{address && <p>{address}</p>}<h2>School Updates &amp; Contact</h2>{email && <a href={`mailto:${email}`}>{email}</a>}<UpdatesForm /></div>
+    </div><div className={`${styles.container} ${styles.footerBottom}`}><p>© {new Date().getFullYear()} Demo School. All rights reserved.</p><div><Link href="/demo-sites">Powered by Vinyas <ArrowUpRight size={12} /></Link><a href="#home" className={styles.backToTop}>Top <ArrowUp size={12} /></a></div></div></footer>
   </div>;
 }

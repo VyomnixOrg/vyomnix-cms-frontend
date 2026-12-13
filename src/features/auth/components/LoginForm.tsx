@@ -2,6 +2,7 @@
 
 import { type FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { Button } from "@/common/components/ui/button";
 import { getErrorMessage } from "@/common/utils";
 import { fieldErrorsFrom, loginSchema, type LoginInput } from "@/features/auth/schema";
@@ -89,6 +90,8 @@ export function LoginForm() {
         onChange={(event) => handleChange("password", event.target.value)}
         error={errors.password}
       />
+
+      <div className="text-right"><Link href="/forgot-password" className="text-sm font-medium text-[#24553b] hover:underline">Forgot password?</Link></div>
 
       <Button
         type="submit"

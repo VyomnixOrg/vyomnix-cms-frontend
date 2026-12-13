@@ -1,21 +1,22 @@
 "use client";
 
 import { type ReactNode, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useAuthStore } from "@/features/auth/store";
 import Link from "next/link";
 import Image from "next/image";
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
+  const pathname = usePathname();
   const status = useAuthStore((state) => state.status);
   const user = useAuthStore((state) => state.user);
 
   useEffect(() => {
-    if (status === "authenticated") {
+    if (status === "authenticated" && pathname !== "/forgot-password") {
       router.replace(user?.role === "superadmin" ? "/admins" : "/dashboard");
     }
-  }, [status, user?.role, router]);
+  }, [status, user?.role, router, pathname]);
 
   return (
     <main className="grid min-h-svh bg-[#f5f6f2] lg:grid-cols-[1fr_1fr]">

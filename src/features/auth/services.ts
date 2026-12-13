@@ -32,3 +32,12 @@ export async function logout(): Promise<void> {
     useAuthStore.getState().clearSession();
   }
 }
+
+export async function requestPasswordReset(email: string): Promise<string> {
+  return (await apiClient.post<{ message: string }>("/auth/forgot-password", { email: email.trim().toLowerCase() })).data.message;
+}
+
+export async function completePasswordReset(email: string, code: string, password: string): Promise<void> {
+  await apiClient.post("/auth/reset-password", { email: email.trim().toLowerCase(), code, password });
+  useAuthStore.getState().clearSession();
+}

@@ -32,3 +32,9 @@ The demo designs include locally hosted illustrative photos so their previews re
 The demo pages read specific model API IDs, shown in the **Sections on your demo website** checklist under Content Models. For example, both the restaurant and clothing sites read `about-us`; a custom model with another API ID will not appear in that layout until the website is designed to use it. The checklist links directly to each model and shows whether it has a published entry.
 
 To populate the restaurant and clothing workspaces with sample About us, contact details, menu or products, gallery, testimonials, and a notice, run `scripts/seed-demo-sites.mjs` from the web container with `DEMO_RESTAURANT_PASSWORD` and `DEMO_CLOTHING_PASSWORD` set. The script uses the workspaces' normal admin and asset APIs, skips existing entries, and leaves custom models alone. It can target another API with `CMS_DEMO_API_URL`.
+
+## Password recovery
+
+The sign-in form links to `/forgot-password`. Signed-in admins can also use **Reset my password** in the workspace header. The flow requests an 8-digit email code, validates a new password and confirmation, and returns to sign-in after resetting. It uses `/api/auth/forgot-password` and `/api/auth/reset-password` through the existing API proxy.
+
+Deploy the corresponding backend recovery endpoints and configure its Resend key before releasing this frontend. The requested sender is `Vinyas <no-reply@vinyas.com>`; no mail-provider key belongs in a `NEXT_PUBLIC_*` variable. Configuration and security behavior are documented in `vyomnix-cms-backend/docs/password-recovery.md`.

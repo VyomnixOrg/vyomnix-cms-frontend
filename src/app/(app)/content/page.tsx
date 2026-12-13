@@ -1,10 +1,12 @@
 "use client";
+
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "@/common/components/ui/button";
-import { createType, graph, listEntries, listTypes, type ContentType } from "@/features/content/api";
+import { Archive, Box, Check, Clock3, LayoutGrid, Layers3, List, Plus, Search } from "lucide-react";
+import { createType, graph, listTypes, type ContentType } from "@/features/content/api";
 import { schoolTemplates } from "@/features/content/schoolTemplates";
+import styles from "@/features/content/content-models.module.css";
 
 const demoSections: Record<string, string[]> = {
   "demo-school": ["about-us", "head-message", "staff", "programs", "testimonials", "gallery", "contact-info"],
@@ -12,27 +14,37 @@ const demoSections: Record<string, string[]> = {
   "demo-clothing-store": ["about-us", "products", "testimonials", "gallery", "contact-info"],
 };
 
+function modelStatus(model: ContentType) {
+  if (typeof model.publishedEntryCount !== "number") return "Unavailable";
+  return model.publishedEntryCount > 0 ? "Published" : "Draft";
+}
+function updatedDate(value: string | null | undefined) {
+  if (!value || Number.isNaN(new Date(value).getTime())) return "—";
+  return new Date(value).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
+}
+function ModelStatus({ model }: { model: ContentType }) {
+  const status = modelStatus(model);
+  return <span className={`${styles.status} ${status === "Draft" ? styles.draftStatus : status === "Unavailable" ? styles.unknownStatus : ""}`} title={status === "Published" ? "This model has published entries" : status === "Draft" ? "This model has no published entries" : "Publication information is unavailable"}>{status}</span>;
+}
+
 export default function ContentPage() {
   const router = useRouter();
   const [models, setModels] = useState<ContentType[]>([]);
   const [tenantSlug, setTenantSlug] = useState("");
-  const [published, setPublished] = useState<Record<string, number>>({});
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState("all");
+  const [view, setView] = useState<"table" | "grid">("table");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState("");
-
-  useEffect(() => {
-    void Promise.all([listTypes(), graph<{ currentTenant: { slug: string } | null }>("query{currentTenant{slug}}")])
-      .then(async ([types, result]) => {
-        setModels(types);
-        setTenantSlug(result.currentTenant?.slug ?? "");
-        const related = types.filter(type => demoSections[result.currentTenant?.slug ?? ""]?.includes(type.slug));
-        const counts = await Promise.allSettled(related.map(async type => ({ slug: type.slug, count: (await listEntries(type.id)).filter(entry => entry.publishedAt).length })));
-        setPublished(Object.fromEntries(counts.filter(item => item.status === "fulfilled").map(item => [item.value.slug, item.value.count])));
-      })
-      .catch(problem => setError(problem instanceof Error ? problem.message : "Could not load content models"))
-      .finally(() => setLoading(false));
+  const load = useCallback(async () => {
+    try {
+      const [types, result] = await Promise.all([listTypes(), graph<{ currentTenant: { slug: string } | null }>("query{currentTenant{slug}}")]);
+      setModels(types); setTenantSlug(result.currentTenant?.slug ?? ""); setError("");
+    } catch (problem) { setError(problem instanceof Error ? problem.message : "Could not load content models"); }
+    finally { setLoading(false); }
   }, []);
+  useEffect(() => { void load(); }, [load]);
 
   async function addSection(slug: string) {
     const template = schoolTemplates.find(item => item.slug === slug);
@@ -46,11 +58,28 @@ export default function ContentPage() {
   }
 
   const sections = demoSections[tenantSlug] ?? [];
-  return <div className="space-y-8">
-    <header className="flex flex-wrap items-end justify-between gap-4"><div><p className="mb-2 text-xs font-bold uppercase tracking-[.2em] text-[#3b70c2]">Content Models</p><h1 className="font-sans text-4xl font-semibold tracking-tight">Your content architecture</h1><p className="mt-3 text-sm text-muted-foreground">Create models, then add and publish entries your website can query.</p></div><div className="flex flex-wrap gap-2"><Button asChild variant="outline"><Link href="/content/templates">Browse templates</Link></Button><Button asChild><Link href="/content/new">+ New model</Link></Button></div></header>
-    {error && <p role="alert" className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">{error}</p>}
-    {!loading && sections.length > 0 && <section className="space-y-4 rounded-xl border border-blue-200 bg-blue-50/60 p-5"><div className="flex flex-wrap items-start justify-between gap-4"><div><h2 className="text-xl font-semibold text-slate-900">Sections on your demo website</h2><p className="mt-1 max-w-2xl text-sm text-slate-600">The demo layout reads these exact API IDs. Create a section, add an entry, then choose <strong>Save &amp; publish</strong> to make it visible. A custom model stays available through the API, but needs a website section designed to display it.</p></div><Link className="text-sm font-semibold text-blue-800 hover:underline" href={`/${tenantSlug}`} target="_blank">View demo website ↗</Link></div><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{sections.map(slug => { const template = schoolTemplates.find(item => item.slug === slug); const model = models.find(item => item.slug === slug); if (!template) return null; const count = published[slug] ?? 0; return <div key={slug} className="rounded-lg border bg-white p-4"><div className="flex items-start justify-between gap-2"><strong>{template.name}</strong><span className={`rounded-full px-2 py-1 text-xs font-semibold ${count ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-800"}`}>{count ? `${count} live` : model ? "Needs publishing" : "Not added"}</span></div><p className="mt-1 text-xs text-slate-500">API ID: <code>{slug}</code></p>{model ? <Link className="mt-4 inline-block text-sm font-semibold text-blue-800 hover:underline" href={`/content/${model.id}`}>Edit and publish →</Link> : <button type="button" disabled={!!creating} onClick={() => void addSection(slug)} className="mt-4 text-sm font-semibold text-blue-800 hover:underline disabled:opacity-50">{creating === slug ? "Adding…" : "Add this section →"}</button>}</div>; })}</div></section>}
-    {loading ? <p className="text-sm text-muted-foreground">Loading content models…</p> : <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{models.map(model => <Link key={model.id} href={`/content/${model.id}`} className="rounded-xl border bg-card p-5 transition hover:border-blue-400 hover:shadow-sm"><strong className="block text-lg">{model.name}</strong><span className="mt-1 block text-sm text-muted-foreground">{model.mode === "collection" ? "Collection" : "Single entry"} · {model.slug}</span><span className="mt-4 block text-xs text-muted-foreground">{model.fields.length} fields</span></Link>)}{!models.length && !error && <div className="rounded-xl border border-dashed p-8 text-sm text-muted-foreground sm:col-span-2">No content models yet. Create one or start from a template.</div>}</section>}
-    <section className="rounded-xl border bg-card p-5"><h2 className="font-semibold">Connect a website or app</h2><p className="mt-1 text-sm text-muted-foreground">Use the Code Generator inside a model to create a published-content request, then manage its key in Workspace settings.</p><Link className="mt-3 inline-block text-sm font-semibold text-blue-800 hover:underline" href="/settings/api-keys">Manage API keys →</Link></section>
+  const statisticsAvailable = models.every(model => typeof model.publishedEntryCount === "number" && typeof model.draftEntryCount === "number");
+  const visible = models.filter(model => `${model.name} ${model.slug} ${model.description}`.toLowerCase().includes(query.trim().toLowerCase()) && (filter === "all" || filter === model.mode || filter === modelStatus(model).toLowerCase()));
+  const summaries = [
+    { label: "Total Models", icon: Box, value: loading ? "—" : models.length, detail: "Content model structures in this workspace" },
+    { label: "Published", icon: Check, value: loading || !statisticsAvailable ? "—" : models.reduce((sum, model) => sum + (model.publishedEntryCount ?? 0), 0), detail: "Published entries across all models" },
+    { label: "Drafts", icon: Clock3, value: loading || !statisticsAvailable ? "—" : models.reduce((sum, model) => sum + (model.draftEntryCount ?? 0), 0), detail: "Entries that have not been published" },
+    { label: "Archived", icon: Archive, value: "—", detail: "Archiving is not available in this workspace" },
+  ];
+  return <div className={styles.page}>
+    <header><p className={styles.eyebrow}>Content Management</p><h1>Content Models</h1><p className={styles.introduction}>Manage the structures that power your website.</p></header>
+    <div className={styles.toolbar}>
+      <div className={styles.searchFilters}><label className={styles.search}><Search size={20} aria-hidden="true" /><input type="search" aria-label="Search content models" placeholder="Search content models…" value={query} onChange={event => setQuery(event.target.value)} /></label><select className={styles.filter} aria-label="Filter content models" value={filter} onChange={event => setFilter(event.target.value)}><option value="all">All Models</option><option value="single">Single entry</option><option value="collection">Collection</option><option value="published">Published</option><option value="draft">Draft</option></select></div>
+      <div className={styles.viewSwitch} role="group" aria-label="Model display"><div><button type="button" aria-label="Grid view" aria-pressed={view === "grid"} onClick={() => setView("grid")}><LayoutGrid size={19} /></button><button type="button" aria-label="Table view" aria-pressed={view === "table"} onClick={() => setView("table")}><List size={20} /></button></div></div>
+      <Link className={styles.primaryButton} href="/content/new"><Plus size={16} /> New model</Link>
+    </div>
+    <div className={styles.summary} aria-label="Content overview">{summaries.map(summary => <div className={styles.summaryCard} key={summary.label} title={summary.detail}><span className={styles.summaryIcon}><summary.icon size={25} /></span><div><strong>{error ? "—" : summary.value}</strong><p>{summary.label}</p>{summary.label === "Archived" && <small>Not available</small>}</div></div>)}</div>
+    {error && <div role="alert" className={styles.error}><p>{error}</p><button type="button" className={styles.secondaryButton} onClick={() => { setLoading(true); void load(); }}>Try again</button></div>}
+    {loading ? <p role="status" className={styles.loading}>Loading content models…</p> : !error && <>
+      {visible.length ? view === "table" ? <div className={styles.tableShell} role="region" aria-label="Content models table" tabIndex={0}><table className={styles.table}><caption className="sr-only">Content models in this workspace</caption><thead><tr><th scope="col">Model</th><th scope="col">Type</th><th scope="col">Fields</th><th scope="col">Last Updated</th><th scope="col">Status</th></tr></thead><tbody>{visible.map(model => <tr key={model.id}><td><Link href={`/content/${model.id}`}>{model.name}</Link></td><td><span className={`${styles.typeBadge} ${model.mode === "collection" ? styles.collectionBadge : ""}`}>{model.mode === "single" ? "Single entry" : "Collection"}</span></td><td>{model.fields.length} {model.fields.length === 1 ? "field" : "fields"}</td><td>{model.updatedAt ? <time dateTime={model.updatedAt}>{updatedDate(model.updatedAt)}</time> : "—"}</td><td><ModelStatus model={model} /></td></tr>)}</tbody></table></div> : <div className={styles.modelGrid}>{visible.map(model => <article className={styles.modelCard} key={model.id}><div className={styles.cardTop}><Layers3 size={23} /><ModelStatus model={model} /></div><Link href={`/content/${model.id}`}>{model.name}</Link><p>{model.description || model.slug}</p><div><span className={`${styles.typeBadge} ${model.mode === "collection" ? styles.collectionBadge : ""}`}>{model.mode === "single" ? "Single entry" : "Collection"}</span><span>{model.fields.length} fields</span></div><p>Updated {updatedDate(model.updatedAt)}</p></article>)}</div> : <div className={styles.emptyState}><Layers3 size={32} /><h2>{models.length ? "No matching models" : "Your first model starts here"}</h2><p>{models.length ? "Try a different search or filter to find your content model." : "Create a model to give your website’s content a home."}</p>{models.length ? <button type="button" className={styles.secondaryButton} onClick={() => { setQuery(""); setFilter("all"); }}>Clear filters</button> : <Link href="/content/new" className={styles.primaryButton}><Plus size={16} /> Create a model</Link>}</div>}
+      <p role="status" className={styles.resultNote}>{visible.length} of {models.length} models · Published and draft totals count entries. Model status reflects whether it has published entries.</p>
+      {sections.length > 0 && <details className={styles.demoSections}><summary>Sections on your demo website</summary><div>{sections.map(slug => { const template = schoolTemplates.find(item => item.slug === slug); const model = models.find(item => item.slug === slug); return template && <article className={styles.demoCard} key={slug}><h3>{template.name}</h3><p>{model ? `${model.publishedEntryCount ?? 0} published entries` : "Not added yet"}</p>{model ? <Link href={`/content/${model.id}`}>Edit and publish →</Link> : <button type="button" disabled={!!creating} onClick={() => void addSection(slug)}>{creating === slug ? "Adding…" : "Add this section →"}</button>}</article>; })}</div></details>}
+    </>}
+    <footer className={styles.pageFooter}><Link href="/content/templates">Browse templates</Link><Link href="/settings/api-keys">Manage API keys</Link>{sections.length > 0 && <Link href={`/${tenantSlug}`} target="_blank" rel="noreferrer">View demo website ↗</Link>}</footer>
   </div>;
 }

@@ -1,15 +1,51 @@
 "use client";
-import { useEffect, useState } from "react";
+
+import Link from "next/link";
+import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "@/common/components/ui/button";
 import { FieldBuilder } from "@/features/content/FieldBuilder";
 import { slugFromText } from "@/common/utils/identifiers";
 import { createType, listTypes, type ContentType, type Field } from "@/features/content/api";
+import styles from "@/features/content/content-models.module.css";
 
-const input = "mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm";
 export default function NewContentModelPage() {
-  const router = useRouter(); const [models, setModels] = useState<ContentType[]>([]); const [name, setName] = useState(""); const [slug, setSlug] = useState(""); const [slugEdited, setSlugEdited] = useState(false); const [description, setDescription] = useState(""); const [mode, setMode] = useState<"single" | "collection">("collection"); const [fields, setFields] = useState<Field[]>([{ key: "title", label: "Title", type: "text", required: true, config: {} }]); const [error, setError] = useState(""); const [busy, setBusy] = useState(false);
+  const router = useRouter();
+  const [models, setModels] = useState<ContentType[]>([]);
+  const [name, setName] = useState("");
+  const [slug, setSlug] = useState("");
+  const [slugEdited, setSlugEdited] = useState(false);
+  const [description, setDescription] = useState("");
+  const [mode, setMode] = useState<"single" | "collection">("collection");
+  const [fields, setFields] = useState<Field[]>([{ key: "title", label: "Title", type: "text", required: true, config: {} }]);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
   useEffect(() => { void listTypes().then(setModels).catch(error => setError(error.message)); }, []);
-  async function submit(event: React.FormEvent) { event.preventDefault(); setBusy(true); setError(""); try { const model = await createType({ name: name.trim(), description: description.trim(), slug: slug.trim(), mode, fields }); router.replace(`/content/${model.id}`); } catch (error) { setError(error instanceof Error ? error.message : "Could not create model"); } finally { setBusy(false); } }
-  return <div className="max-w-4xl space-y-6"><header><p className="text-xs font-bold uppercase tracking-[.2em] text-[#3b70c2]">Content Models</p><h1 className="mt-2 font-sans text-4xl tracking-tight">Create a model</h1><p className="mt-2 text-sm text-muted-foreground">Define the API shape before authors create entries.</p></header><form onSubmit={submit} className="space-y-6 rounded-xl border bg-card p-6">{error && <p role="alert" className="rounded bg-destructive/10 p-3 text-sm text-destructive">{error}</p>}<div className="grid gap-4 sm:grid-cols-2"><label className="text-sm font-medium">Model name<input required className={input} value={name} onChange={e => { setName(e.target.value); if (!slugEdited) setSlug(slugFromText(e.target.value)); }} placeholder="Blog posts" /></label><label className="text-sm font-medium">API ID<input required pattern="[a-z0-9]+(-[a-z0-9]+)*" className={input} value={slug} onChange={e => { setSlugEdited(true); setSlug(e.target.value); }} placeholder="blog-posts" /><span className="text-xs text-muted-foreground">Generated from the model name. You can change it.</span></label><label className="sm:col-span-2 text-sm font-medium">Description <textarea className={input} rows={3} value={description} onChange={e => setDescription(e.target.value)} placeholder="Explain how authors should use this model." /></label><label className="text-sm font-medium">Structure<select className={input} value={mode} onChange={e => setMode(e.target.value as typeof mode)}><option value="collection">Collection — many entries</option><option value="single">Single — one entry</option></select></label></div><FieldBuilder fields={fields} onChange={setFields} models={models} /><div className="flex gap-2"><Button type="submit" disabled={busy}>{busy ? "Creating…" : "Create model"}</Button><Button type="button" variant="outline" onClick={() => router.back()}>Cancel</Button></div></form></div>;
+
+  async function submit(event: FormEvent) {
+    event.preventDefault(); setError("");
+    const normalized = fields.map(field => ({ ...field, key: field.key.trim(), label: field.label.trim() }));
+    if (!name.trim()) { setError("Enter a model name."); return; }
+    if (new Set(normalized.map(field => field.key)).size !== normalized.length) { setError("Each field needs a unique API key."); return; }
+    if (normalized.some(field => !field.label || !/^[a-z][a-zA-Z0-9]*$/.test(field.key))) { setError("Give every field a label and a camelCase API key."); return; }
+    if (normalized.some(field => (field.type === "enum" || (field.type === "array" && field.config?.itemType === "enum")) && (!field.config?.options?.length || field.config.options.some(option => !option.trim())))) { setError("Add a value for each enum option, separated by commas."); return; }
+    setBusy(true);
+    try {
+      const model = await createType({ name: name.trim(), description: description.trim(), slug: slug.trim(), mode, fields: normalized });
+      router.replace(`/content/${model.id}`);
+    } catch (error) { setError(error instanceof Error ? error.message : "Could not create model"); }
+    finally { setBusy(false); }
+  }
+  return <div className={styles.page}><header><p className={styles.eyebrow}>Content Models</p><h1>Create a model</h1><p className={styles.introduction}>Define the API shape before authors create entries.</p></header>
+    <form className={styles.form} onSubmit={submit} aria-label="Create a content model">
+      {error && <p role="alert" className={styles.error}>{error}</p>}
+      <div className={styles.formDetails}>
+        <label>Model name<input required value={name} onChange={event => { setName(event.target.value); if (!slugEdited) setSlug(slugFromText(event.target.value)); }} placeholder="Blog Posts" /></label>
+        <label>API ID<input required pattern="[a-z0-9]+(-[a-z0-9]+)*" value={slug} onChange={event => { setSlugEdited(true); setSlug(event.target.value); }} placeholder="blog-posts" aria-describedby="api-id-help" /><small id="api-id-help">Generated from the model name. You can change it.</small></label>
+        <label className={styles.description}>Description<textarea rows={4} value={description} onChange={event => setDescription(event.target.value)} placeholder="Explain how authors should use this model" /></label>
+        <label className={styles.structure}>Structure<select value={mode} onChange={event => setMode(event.target.value as typeof mode)}><option value="collection">Collection — many entries</option><option value="single">Single entry — one entry</option></select></label>
+      </div>
+      <FieldBuilder fields={fields} onChange={setFields} models={models} appearance="model" />
+      <div className={styles.formActions}><button type="submit" className={styles.primaryButton} disabled={busy}>{busy ? "Creating…" : "Create model"}</button><Link href="/content" className={styles.secondaryButton}>Cancel</Link></div>
+    </form>
+  </div>;
 }

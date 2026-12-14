@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/common/components/ui/button";
+import { useToast } from "@/common/components/ToastProvider";
 import { ContentConflictError, createEntry, deleteEntry, deleteType, getEntry, getType, listAssets, listEntries, publishEntry, restoreRevision, saveDraft, unpublishEntry, updateType, uploadAsset, type Asset, type ContentEntry, type ContentType, type Field } from "@/features/content/api";
 import { FieldBuilder } from "@/features/content/FieldBuilder";
 import { ImageField } from "@/features/content/ImageField";
@@ -11,6 +12,7 @@ import { slugFromText, templateForSlug } from "@/features/content/schoolTemplate
 
 const inputClass = "w-full rounded-md border bg-background px-3 py-2 text-sm";
 export default function TypePage() {
+  const showToast = useToast();
   const { typeId } = useParams<{ typeId: string }>();
   const router = useRouter(); const searchParams = useSearchParams(); const entryParam = searchParams.get("entry");
   const [type, setType] = useState<ContentType | null>(null); const [entries, setEntries] = useState<ContentEntry[]>([]);
@@ -86,9 +88,10 @@ export default function TypePage() {
   }
   async function act(work: () => Promise<void>, message: string) {
     setBusy(true); setError(""); setNotice(""); setConflict(false);
-    try { await work(); setNotice(message); } catch (e) {
+    try { await work(); setNotice(message); showToast(message); } catch (e) {
       if (e instanceof ContentConflictError) setConflict(true);
-      setError(e instanceof Error ? e.message : "Request failed");
+      const message = e instanceof Error ? e.message : "Request failed";
+      setError(message); showToast(message, "error");
     }
     finally { setBusy(false); }
   }

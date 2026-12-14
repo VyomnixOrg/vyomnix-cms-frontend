@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { KeyRound, Plus, Search, UsersRound } from "lucide-react";
 import { Button } from "@/common/components/ui/button";
+import { useToast } from "@/common/components/ToastProvider";
 import { useAuthStore } from "@/features/auth/store";
 import { createAdminAccount, listAdminAccounts, listAdminTenants, type AdminAccount, type AdminPage, type TenantOption } from "@/features/admins/api";
 import { AdminPasswordReset, OwnPasswordChange, TenantDetails } from "@/features/admins/AdminTools";
@@ -12,6 +13,7 @@ const emptyPage: AdminPage = { items: [], total: 0, page: 0, hasMore: false };
 const slugFromText = (value: string) => value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
 
 export default function AdminsPage() {
+  const showToast = useToast();
   const user = useAuthStore(state => state.user);
   const [tenants, setTenants] = useState<TenantOption[]>([]);
   const [admins, setAdmins] = useState<AdminPage>(emptyPage);
@@ -65,6 +67,7 @@ export default function AdminsPage() {
       const account = await createAdminAccount({ name: name.trim(), email: email.trim(), password,
         ...(tenantMode === "existing" ? { tenantId } : { tenantName: tenantName.trim(), tenantSlug }) });
       setCreated({ email: account.email, password, tenant: account.tenant.name });
+      showToast(`Admin created for ${account.tenant.name}. Copy the initial password now.`);
       setShowCreatedPassword(false);
       setName(""); setEmail(""); setPassword(""); setShowPassword(false);
       setTenantName(""); setTenantSlug(""); setSlugEdited(false);
@@ -74,7 +77,7 @@ export default function AdminsPage() {
         setAdmins(nextAdmins); setTenants(nextTenants);
         setTenantId(nextTenants.find(item => item.id === account.tenant.id)?.id ?? nextTenants[0]?.id ?? "");
       } catch { setError("Admin created, but the list could not refresh. Reload this page to see it."); }
-    } catch (problem) { setFormError(problem instanceof Error ? problem.message : "Could not create admin"); }
+    } catch (problem) { const message = problem instanceof Error ? problem.message : "Could not create admin"; setFormError(message); showToast(message, "error"); }
     finally { setBusy(false); }
   }
 

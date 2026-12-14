@@ -4,11 +4,13 @@ import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { FieldBuilder } from "@/features/content/FieldBuilder";
+import { useToast } from "@/common/components/ToastProvider";
 import { slugFromText } from "@/common/utils/identifiers";
 import { createType, listTypes, type ContentType, type Field } from "@/features/content/api";
 import styles from "@/features/content/content-models.module.css";
 
 export default function NewContentModelPage() {
+  const showToast = useToast();
   const router = useRouter();
   const [models, setModels] = useState<ContentType[]>([]);
   const [name, setName] = useState("");
@@ -31,8 +33,9 @@ export default function NewContentModelPage() {
     setBusy(true);
     try {
       const model = await createType({ name: name.trim(), description: description.trim(), slug: slug.trim(), mode, fields: normalized });
+      showToast("Content model created.");
       router.replace(`/content/${model.id}`);
-    } catch (error) { setError(error instanceof Error ? error.message : "Could not create model"); }
+    } catch (error) { const message = error instanceof Error ? error.message : "Could not create model"; setError(message); showToast(message, "error"); }
     finally { setBusy(false); }
   }
   return <div className={styles.page}><header><p className={styles.eyebrow}>Content Models</p><h1>Create a model</h1><p className={styles.introduction}>Define the API shape before authors create entries.</p></header>

@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { AssetThumbnail } from "./AssetThumbnail";
 import type { Asset } from "./api";
+import { useToast } from "@/common/components/ToastProvider";
 
 const acceptedTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"]);
 const maxBytes = 10 * 1024 * 1024;
@@ -17,6 +18,7 @@ export function ImageField({ label, value, multiple = false, assets, onChange, o
   onUploadingChange?: (uploading: boolean) => void;
   disabled?: boolean;
 }) {
+  const showToast = useToast();
   const input = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
@@ -27,14 +29,15 @@ export function ImageField({ label, value, multiple = false, assets, onChange, o
     if (!files?.length) return;
     setError("");
     const selected = Array.from(files);
-    if (selected.some(file => !acceptedTypes.has(file.type))) { setError("Use a JPEG, PNG, WebP, GIF, or AVIF image."); if (input.current) input.current.value = ""; return; }
-    if (selected.some(file => file.size > maxBytes)) { setError("Each image must be 10 MB or smaller."); if (input.current) input.current.value = ""; return; }
+    if (selected.some(file => !acceptedTypes.has(file.type))) { const message = "Use a JPEG, PNG, WebP, GIF, or AVIF image."; setError(message); showToast(message, "error"); if (input.current) input.current.value = ""; return; }
+    if (selected.some(file => file.size > maxBytes)) { const message = "Each image must be 10 MB or smaller."; setError(message); showToast(message, "error"); if (input.current) input.current.value = ""; return; }
     setUploading(true); onUploadingChange?.(true);
     try {
       const uploaded: string[] = [];
       for (const file of selected) uploaded.push((await onUpload(file)).id);
       onChange(multiple ? [...new Set([...ids, ...uploaded])] : uploaded.at(-1) ?? null);
-    } catch (problem) { setError(problem instanceof Error ? problem.message : "Upload failed. Try again."); }
+      showToast(uploaded.length === 1 ? "Image uploaded. Save or publish to use it." : `${uploaded.length} images uploaded. Save or publish to use them.`);
+    } catch (problem) { const message = problem instanceof Error ? problem.message : "Upload failed. Try again."; setError(message); showToast(message, "error"); }
     finally { setUploading(false); onUploadingChange?.(false); if (input.current) input.current.value = ""; }
   }
 

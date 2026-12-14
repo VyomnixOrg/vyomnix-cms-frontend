@@ -1,10 +1,12 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/common/components/ui/button";
+import { useToast } from "@/common/components/ToastProvider";
 import { listContacts, updateContact, deleteContact, type Contact, type ContactStatus } from "@/features/workflow/api";
 
 const input = "w-full rounded-md border bg-background px-3 py-2 text-sm";
 export default function InboxPage() {
+  const showToast = useToast();
   const [items, setItems] = useState<Contact[]>([]); const [page, setPage] = useState(0); const [hasMore, setHasMore] = useState(false);
   const [statusFilter, setStatusFilter] = useState(""); const [search, setSearch] = useState(""); const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<string | null>(null); const [status, setStatus] = useState<ContactStatus>("new"); const [note, setNote] = useState("");
@@ -14,8 +16,8 @@ export default function InboxPage() {
   const load = useCallback(async () => { const result = await listContacts(page, statusFilter || undefined, query || undefined); setItems(result.items); setHasMore(result.hasMore); }, [page, statusFilter, query]);
   useEffect(() => { load().catch(e => setError(e.message)); }, [load]);
   function choose(item: Contact) { if (dirty && !window.confirm("Discard unsaved follow-up changes?")) return; setSelected(item.id); setStatus(item.status); setNote(item.note); setError(""); setNotice(""); }
-  async function save() { if (!current) return; setBusy(true); setError(""); try { const updated = await updateContact(current.id, status, note, current.version); setItems(old => old.map(item => item.id === updated.id ? updated : item)); setNotice("Contact updated"); } catch (e) { setError(e instanceof Error ? e.message : "Could not update contact"); } finally { setBusy(false); } }
-  async function remove() { if (!current || !window.confirm("Permanently delete this contact message?")) return; setBusy(true); setError(""); try { await deleteContact(current.id, current.version); setItems(old => old.filter(item => item.id !== current.id)); setSelected(null); setNotice("Contact deleted"); } catch (e) { setError(e instanceof Error ? e.message : "Could not delete contact"); } finally { setBusy(false); } }
+  async function save() { if (!current) return; setBusy(true); setError(""); try { const updated = await updateContact(current.id, status, note, current.version); setItems(old => old.map(item => item.id === updated.id ? updated : item)); setNotice("Contact updated"); showToast("Contact updated"); } catch (e) { const message = e instanceof Error ? e.message : "Could not update contact"; setError(message); showToast(message, "error"); } finally { setBusy(false); } }
+  async function remove() { if (!current || !window.confirm("Permanently delete this contact message?")) return; setBusy(true); setError(""); try { await deleteContact(current.id, current.version); setItems(old => old.filter(item => item.id !== current.id)); setSelected(null); setNotice("Contact deleted"); showToast("Contact deleted"); } catch (e) { const message = e instanceof Error ? e.message : "Could not delete contact"; setError(message); showToast(message, "error"); } finally { setBusy(false); } }
   return <div className="space-y-7"><header><p className="mb-2 text-xs font-bold uppercase tracking-[.2em] text-[#3b70c2]">Your conversations</p><h1 className="font-sans text-4xl font-semibold tracking-tight">Contact inbox</h1><p className="mt-3 text-sm text-muted-foreground">Messages sent from your website forms, ready for a thoughtful response.</p></header>
     {error && <div role="alert" className="rounded bg-destructive/10 p-3 text-sm text-destructive">{error}<Button variant="outline" className="ml-3" onClick={() => void load()}>Reload</Button></div>}{notice && <p role="status" className="rounded bg-muted p-3 text-sm">{notice}</p>}
     <div className="flex flex-wrap gap-2"><form className="flex gap-2" onSubmit={e => { e.preventDefault(); setPage(0); setQuery(search); }}><input className={input} value={search} onChange={e => setSearch(e.target.value)} placeholder="Search name or contact" aria-label="Search contacts" /><Button>Search</Button></form><select className={input} value={statusFilter} onChange={e => { setPage(0); setStatusFilter(e.target.value); }} aria-label="Filter contact status"><option value="">All</option><option value="new">New</option><option value="read">Read</option><option value="resolved">Resolved</option></select></div>

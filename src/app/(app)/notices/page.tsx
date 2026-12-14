@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/common/components/ui/button";
+import { useToast } from "@/common/components/ToastProvider";
 import { ImageField } from "@/features/content/ImageField";
 import { listAssets, uploadAsset, type Asset, ContentConflictError } from "@/features/content/api";
 import { createNotice, deleteNotice, listNotices, publishNotice, restoreNotice, saveNoticeDraft, unpublishNotice, type Notice, type NoticeData } from "@/features/workflow/api";
@@ -8,6 +9,7 @@ import { createNotice, deleteNotice, listNotices, publishNotice, restoreNotice, 
 const empty: NoticeData = { title: "", body: "", imageAssetId: null };
 const input = "w-full rounded-md border bg-background px-3 py-2 text-sm";
 export default function NoticesPage() {
+  const showToast = useToast();
   const [items, setItems] = useState<Notice[]>([]); const [assets, setAssets] = useState<Asset[]>([]);
   const [page, setPage] = useState(0); const [hasMore, setHasMore] = useState(false);
   const [status, setStatus] = useState(""); const [search, setSearch] = useState(""); const [query, setQuery] = useState("");
@@ -22,7 +24,7 @@ export default function NoticesPage() {
     if (!force && dirty && !window.confirm("Discard unsaved notice changes?")) return;
     setSelected(item?.id ?? null); setDraft(item ? { ...item.draft } : { ...empty }); setError(""); setNotice(""); setConflict(false);
   }
-  async function run(work: () => Promise<void>, success: string) { setBusy(true); setError(""); setNotice(""); setConflict(false); try { await work(); setNotice(success); } catch (e) { if (e instanceof ContentConflictError || (e instanceof Error && e.message.includes("changed"))) setConflict(true); setError(e instanceof Error ? e.message : "Request failed"); } finally { setBusy(false); } }
+  async function run(work: () => Promise<void>, success: string) { setBusy(true); setError(""); setNotice(""); setConflict(false); try { await work(); setNotice(success); showToast(success); } catch (e) { if (e instanceof ContentConflictError || (e instanceof Error && e.message.includes("changed"))) setConflict(true); const message = e instanceof Error ? e.message : "Request failed"; setError(message); showToast(message, "error"); } finally { setBusy(false); } }
   function update(item: Notice) { setItems(old => [item, ...old.filter(value => value.id !== item.id)]); choose(item, true); }
   async function save() { if (current) update(await saveNoticeDraft(current.id, draft, current.version)); else update(await createNotice(draft)); }
   async function publish() {

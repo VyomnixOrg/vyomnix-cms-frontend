@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/common/components/ui/button";
+import { useToast } from "@/common/components/ToastProvider";
 import { graph, type ContentType, type Field } from "./api";
 
 const input = "w-full rounded-md border bg-background px-3 py-2 text-sm";
@@ -19,6 +20,7 @@ function highlighted(code: string) {
   return code.split(/(\/\/[^\n]*|#[^\n]*|\b(?:const|await|async|if|throw|new|return|interface|export|type|query|null|true|false)\b|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`[^`]*`|\b\d+\b)/g).map((part, index) => <span key={index} className={part.startsWith("//") || part.startsWith("#") ? "text-[#96a9c8]" : /^["'`]/.test(part) ? "text-[#9bbded]" : /^(const|await|async|if|throw|new|return|interface|export|type|query)$/.test(part) ? "text-[#d6b885]" : /^\d+$/.test(part) ? "text-[#b8c9ee]" : undefined}>{part}</span>);
 }
 export function CodeGenerator({ model }: { model: ContentType }) {
+  const showToast = useToast();
   const [tenantSlug, setTenantSlug] = useState(""); const [error, setError] = useState(""); const [copied, setCopied] = useState("");
   const [allowed, setAllowed] = useState<boolean | null>(null);
   const [protocol, setProtocol] = useState<"REST" | "GraphQL">("REST"); const [language, setLanguage] = useState<"JavaScript" | "TypeScript">("TypeScript");
@@ -40,7 +42,7 @@ export function CodeGenerator({ model }: { model: ContentType }) {
   const tsFields = selected.map(key => model.fields.find(f => f.key === key)!).map(f => `  ${f.key}${f.required ? "" : "?"}: ${sourceType(f, populate.includes(f.key))};`).join("\n");
   const typeDeclaration = language === "TypeScript" ? `interface Vinyas${model.slug.split("-").map(x => x[0].toUpperCase() + x.slice(1)).join("")} {\n${tsFields}\n}\n\n` : "";
   const code = protocol === "REST" ? `${typeDeclaration}// Run on your server. Keep Vinyas API keys out of browser bundles.\nconst apiUrl = process.env.VINYAS_API_URL || "https://api-vinyas.vyomnix.com";\nconst apiKey = process.env.VINYAS_API_KEY;\nif (!apiKey) throw new Error("Set VINYAS_API_KEY");\n\nconst response = await fetch(apiUrl + ${JSON.stringify(endpoint)}, {\n  headers: { "X-CMS-API-Key": apiKey },\n});\nif (!response.ok) throw new Error(\`Vinyas API error: \${response.status}\`);\nconst { items, total, hasMore } = await response.json();` : `${typeDeclaration}// Run on your server. Keep Vinyas API keys out of browser bundles.\nconst apiUrl = process.env.VINYAS_API_URL || "https://api-vinyas.vyomnix.com";\nconst apiKey = process.env.VINYAS_API_KEY;\nif (!apiKey) throw new Error("Set VINYAS_API_KEY");\n\nconst query = ${JSON.stringify(query)};\nconst variables = ${JSON.stringify(variables, null, 2)};\nconst response = await fetch(apiUrl + "/public/graphql", {\n  method: "POST",\n  headers: { "Content-Type": "application/json", "X-CMS-API-Key": apiKey },\n  body: JSON.stringify({ query, variables }),\n});\nif (!response.ok) throw new Error(\`Vinyas API error: \${response.status}\`);\nconst result = await response.json();\nif (result.errors?.length) throw new Error(result.errors[0].message);\nconst { items, total, hasMore } = result.data.publishedEntriesPage;`;
-  async function copy(value: string, label: string) { try { await navigator.clipboard.writeText(value); setCopied(`${label} copied`); setError(""); } catch { setError("Could not copy. Select the text and copy it manually."); } }
+  async function copy(value: string, label: string) { try { await navigator.clipboard.writeText(value); setCopied(`${label} copied`); setError(""); showToast(`${label} copied.`); } catch { const message = "Could not copy. Select the text and copy it manually."; setError(message); showToast(message, "error"); } }
   if (allowed === null) return <section className="rounded-xl border bg-card p-5 text-sm text-muted-foreground">Loading Code Generator…</section>;
   if (!allowed) return <section className="rounded-xl border bg-card p-5"><h2 className="text-lg font-semibold">Code Generator</h2><p className="mt-2 text-sm text-muted-foreground">{error || "This feature is not available on your current subscription."}</p></section>;
   return <section className="space-y-5 rounded-xl border bg-card p-5"><div><h2 className="text-lg font-semibold">Code Generator</h2><p className="mt-1 text-sm text-muted-foreground">Create a server-side read request for published {model.name.toLowerCase()} entries. API keys stay in environment variables.</p></div>

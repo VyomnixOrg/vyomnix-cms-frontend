@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Archive, Box, Check, Clock3, LayoutGrid, Layers3, List, Plus, Search } from "lucide-react";
 import { createType, graph, listTypes, type ContentType } from "@/features/content/api";
+import { useToast } from "@/common/components/ToastProvider";
 import { schoolTemplates } from "@/features/content/schoolTemplates";
 import styles from "@/features/content/content-models.module.css";
 
@@ -28,6 +29,7 @@ function ModelStatus({ model }: { model: ContentType }) {
 }
 
 export default function ContentPage() {
+  const showToast = useToast();
   const router = useRouter();
   const [models, setModels] = useState<ContentType[]>([]);
   const [tenantSlug, setTenantSlug] = useState("");
@@ -52,8 +54,9 @@ export default function ContentPage() {
     setCreating(slug); setError("");
     try {
       const model = await createType({ name: template.name, description: template.description, slug: template.slug, mode: template.mode, fields: template.fields });
+      showToast("Section added. Add an entry to publish it.");
       router.push(`/content/${model.id}?entry=new`);
-    } catch (problem) { setError(problem instanceof Error ? problem.message : "Could not add section"); }
+    } catch (problem) { const message = problem instanceof Error ? problem.message : "Could not add section"; setError(message); showToast(message, "error"); }
     finally { setCreating(""); }
   }
 

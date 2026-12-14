@@ -140,5 +140,8 @@
 .cms-workspace main h2 { letter-spacing: -.025em; }
 .cms-workspace main section, .cms-workspace main [class*="rounded-xl"][class*="border"] { box-shadow: 0 8px 26px rgb(30 64 120 / 0.045); }
 .cms-workspace main :is(a, button, input, select, textarea, summary):focus-visible { outline: 3px solid #7da7ed; outline-offset: 3px; }
+
+button:not(:disabled), [role="button"]:not([aria-disabled="true"]), input:is([type="button"], [type="submit"], [type="reset"]):not(:disabled) { cursor: pointer; }
+button:disabled, input:is([type="button"], [type="submit"], [type="reset"]):disabled { cursor: not-allowed; }
 .cms-workspace main :is(input, select, textarea) { min-height: 39px; transition: border-color .15s ease, box-shadow .15s ease; }
 .cms-workspace main :is(input, select, textarea):focus { border-color: #5b8bd6; box-shadow: 0 0 0 3px rgb(91 139 214 / 0.14); }

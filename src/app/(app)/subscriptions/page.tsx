@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/common/components/ui/button";
+import { useToast } from "@/common/components/ToastProvider";
 import { listAdminTenants, type TenantOption } from "@/features/admins/api";
 import { getDashboard, listPlans, savePlan, setSubscription, type Dashboard, type Plan, type Subscription } from "@/features/subscriptions/api";
 
@@ -10,6 +11,7 @@ const dateAfter = (days: number) => new Date(Date.now() + days * 86400_000).toIS
 const availableFeatures = ["templates", "codeGenerator", "apiKeys", "restApi", "graphqlApi", "notices", "contactForms"] as const;
 const featureLabels: Record<(typeof availableFeatures)[number], string> = { templates: "Template Gallery", codeGenerator: "Code Generator", apiKeys: "API keys", restApi: "REST API", graphqlApi: "GraphQL API", notices: "Notices", contactForms: "Contact forms" };
 export default function SubscriptionsPage() {
+  const showToast = useToast();
   const [plans, setPlans] = useState<Plan[]>([]); const [tenants, setTenants] = useState<TenantOption[]>([]); const [dashboard, setDashboard] = useState<Dashboard | null>(null);
   const [searchText, setSearchText] = useState(""); const [search, setSearch] = useState(""); const [statusFilter, setStatusFilter] = useState("");
   const [planId, setPlanId] = useState<string | null>(null); const [planForm, setPlanForm] = useState<Omit<Plan, "id">>(emptyPlan);
@@ -17,7 +19,7 @@ export default function SubscriptionsPage() {
   const [loading, setLoading] = useState(true); const [busy, setBusy] = useState(false); const [error, setError] = useState(""); const [success, setSuccess] = useState("");
   const load = useCallback(async () => { const [nextPlans, nextTenants, nextDashboard] = await Promise.all([listPlans(), listAdminTenants(), getDashboard(search, statusFilter)]); setPlans(nextPlans); setTenants(nextTenants); setDashboard(nextDashboard); }, [search, statusFilter]);
   useEffect(() => { setLoading(true); void load().catch(e => setError(e.message)).finally(() => setLoading(false)); }, [load]);
-  async function run(action: () => Promise<unknown>, message: string) { setBusy(true); setError(""); setSuccess(""); try { await action(); await load(); setSuccess(message); } catch (e) { setError(e instanceof Error ? e.message : "Action failed"); } finally { setBusy(false); } }
+  async function run(action: () => Promise<unknown>, message: string) { setBusy(true); setError(""); setSuccess(""); try { await action(); await load(); setSuccess(message); showToast(message); } catch (e) { const problem = e instanceof Error ? e.message : "Action failed"; setError(problem); showToast(problem, "error"); } finally { setBusy(false); } }
   function editPlan(plan: Plan) { setPlanId(plan.id); setPlanForm({ name: plan.name, code: plan.code, active: plan.active, monthlyPrice: plan.monthlyPrice, yearlyPrice: plan.yearlyPrice, currency: plan.currency, trialDays: plan.trialDays, limits: plan.limits, features: plan.features }); window.scrollTo({ top: 0, behavior: "smooth" }); }
   function editSubscription(item: Subscription) { setAssignment({ tenantId: item.tenant.id, planId: item.plan.id, billingCycle: item.billingCycle, status: item.status === "expired" ? "active" : item.status, endsAt: item.endsAt.slice(0, 10), note: "" }); }
   return <div className="space-y-8"><header><p className="mb-2 text-xs font-bold uppercase tracking-[.2em] text-[#3b70c2]">Vinyas platform</p><h1 className="font-sans text-4xl tracking-tight">Subscription Management</h1><p className="mt-2 text-sm text-muted-foreground">Manage plans and workspace access. Limits are enforced by the API on content creation, uploads, and public requests.</p></header>

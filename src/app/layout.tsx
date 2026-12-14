@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { AuthBootstrap } from "@/features/auth/AuthBootstrap";
+import { ToastProvider } from "@/common/components/ToastProvider";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -19,8 +20,10 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="antialiased">
-        <AuthBootstrap />
-        {children}
+        <ToastProvider>
+          <AuthBootstrap />
+          {children}
+        </ToastProvider>
       </body>
     </html>
   );

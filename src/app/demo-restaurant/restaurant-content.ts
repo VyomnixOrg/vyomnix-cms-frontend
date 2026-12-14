@@ -3,7 +3,7 @@ export type Dish = { id: string; name: string; summary: string; category: string
 export type Chef = { name: string; role: string; bio: string; image: string | null };
 export type GalleryPhoto = { title: string; caption: string; category: string; image: string };
 export type Review = { name: string; quote: string; relationship: string };
-export type RestaurantData = { about: Entry[]; contact: Entry[]; items: Entry[]; chefs: Entry[]; testimonials: Entry[]; gallery: Entry[]; notices: { items: { id: string; title: string; body: string; publishedAt: string }[] } };
+export type RestaurantData = { about: Entry[]; contact: Entry[]; items: Entry[]; chefs: Entry[]; testimonials: Entry[]; gallery: Entry[]; faq: Entry[]; notices: { items: { id: string; title: string; body: string; imageUrl: string | null; publishedAt: string }[] } };
 
 export const asset = (name: string) => `/demo-restaurant/${name}.webp`;
 export const text = (value: unknown, fallback = "") => typeof value === "string" && value.trim() ? value.trim() : fallback;
@@ -62,7 +62,8 @@ export async function loadRestaurant(): Promise<RestaurantData | null> {
       chefs: publishedEntries(tenantSlug: "demo-restaurant", typeSlug: "chefs") { data }
       testimonials: publishedEntries(tenantSlug: "demo-restaurant", typeSlug: "testimonials") { data }
       gallery: publishedEntries(tenantSlug: "demo-restaurant", typeSlug: "gallery") { data }
-      notices: publishedNotices(tenantSlug: "demo-restaurant", limit: 6) { items { id title body publishedAt } }
+      faq: publishedEntries(tenantSlug: "demo-restaurant", typeSlug: "faq") { data }
+      notices: publishedNotices(tenantSlug: "demo-restaurant", limit: 6) { items { id title body imageUrl publishedAt } }
     }` }) });
     if (!response.ok) return null;
     const result = await response.json() as { data?: RestaurantData; errors?: unknown[] };

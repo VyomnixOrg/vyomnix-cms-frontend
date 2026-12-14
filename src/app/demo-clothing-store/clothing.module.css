@@ -141,6 +141,31 @@
 .noticeGrid time { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
 .noticeGrid h3 { margin-top: 20px; font: 400 24px/1.25 Georgia, serif; }
 .noticeGrid p { margin-top: 14px; color: var(--muted); font-size: 13px; line-height: 23px; white-space: pre-wrap; }
+.noticeImage { display: block; width: 100%; height: auto; aspect-ratio: 5 / 3; object-fit: cover; margin-bottom: 18px; }
+.updatesEmpty { margin-top: 28px !important; color: var(--muted); font-size: 14px; line-height: 24px; }
+.updatesEmpty a { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+.faq { padding: 80px 0; background: #edf0e8; }
+.faqHeading { display: flex; align-items: end; justify-content: space-between; gap: 40px; }
+.faqHeading h2 { margin-top: 18px; }
+.faqHeading > p { max-width: 340px; color: var(--muted); font-size: 14px; line-height: 24px; }
+.faqList { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px 20px; align-items: start; margin-top: 36px; }
+.faqItem { min-width: 0; border: 1px solid #cbd4c8; background: #fbfbf8; }
+.faqItem summary { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 20px 24px; list-style: none; cursor: pointer; font: 400 21px/1.3 Georgia, serif; }
+.faqItem summary::-webkit-details-marker { display: none; }
+.faqItem summary svg { flex-shrink: 0; color: #4d6955; transition: transform .2s; }
+.faqItem[open] summary svg { transform: rotate(180deg); }
+.faqItem > p { padding: 0 24px 22px; color: var(--muted); font-size: 14px; line-height: 23px; white-space: pre-wrap; }
+@media (max-width: 760px) {
+  .faq { padding-block: 60px; }
+  .faqHeading { display: block; }
+  .faqHeading > p { margin-top: 18px; }
+  .faqList { grid-template-columns: 1fr; }
+}
+@media (max-width: 540px) {
+  .faq { padding-block: 48px; }
+  .faqItem summary { padding: 17px 19px; font-size: 19px; }
+  .faqItem > p { padding: 0 19px 19px; }
+}
 .contact { padding: 85px 0; color: #f7f5ed; background: var(--ink); }
 .contactInner { display: grid; grid-template-columns: 1fr 1fr; gap: 100px; align-items: center; }
 .contact h2 { font-size: clamp(46px,5vw,72px); margin-top: 24px; }

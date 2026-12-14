@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUp, Clock, CookingPot, HeartHandshake, Leaf, MapPin, Phone, Wine } from "lucide-react";
+import { ArrowRight, ArrowUp, ChevronDown, Clock, CookingPot, HeartHandshake, Leaf, MapPin, Phone, Wine } from "lucide-react";
 import { RestaurantExperience, RestaurantHeader } from "./restaurant-experience";
 import { SeasonalNotes } from "./restaurant-forms";
 import { asset, loadRestaurant, ordered, price, publicImage, sampleChefs, sampleDishes, sampleGallery, sampleReviews, text, toDish, toGallery } from "./restaurant-content";
@@ -27,6 +27,7 @@ export default async function RestaurantDemoPage() {
   const reviews = data ? ordered(data.testimonials).map(({ data: review }) => ({ name: text(review.name, "Our guest"), quote: text(review.quote), relationship: text(review.relationship) })) : sampleReviews;
   const gallery = data ? ordered(data.gallery).map(toGallery).filter(item => item !== null) : sampleGallery;
   const notices = data?.notices.items ?? [];
+  const faq = ordered(data?.faq ?? []).map(({ data: item }) => ({ question: text(item.question), answer: text(item.answer) })).filter(item => item.question && item.answer);
   const email = text(contact?.email);
   const phone = text(contact?.phone);
   const address = text(contact?.address);
@@ -41,7 +42,19 @@ export default async function RestaurantDemoPage() {
     <RestaurantExperience dishes={dishes} chefs={chefs} reviews={reviews} gallery={gallery} sample={sample} story={story} earliestDate={earliestDate} visit={visit} address={address}>
       <section className={styles.benefitsSection} aria-labelledby="benefits-title"><div className={styles.container}><p className={styles.eyebrow}>Why dine with us</p><h2 id="benefits-title">Thoughtful Craft at Every Table.</h2><div className={styles.benefitGrid}>{benefits.map(benefit => <article key={benefit.title}><benefit.icon size={22} /><h3>{benefit.title}</h3><p>{benefit.description}</p></article>)}</div></div></section>
     </RestaurantExperience>
-    {notices.length > 0 && <section id="updates" className={styles.updatesSection} aria-labelledby="updates-title"><div className={styles.container}><p className={styles.eyebrow}>Notes from the kitchen</p><h2 id="updates-title">Fresh from Saffron &amp; Stone.</h2><div className={styles.noticeGrid}>{notices.map(notice => <article key={notice.id}><time dateTime={notice.publishedAt}>{new Date(notice.publishedAt).toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}</time><h3>{notice.title}</h3><p>{notice.body}</p></article>)}</div></div></section>}
-    {sample && <p className={styles.previewNote} role="status">Sample menu, profiles, reviews, and venue details · The CMS is currently unavailable. Published content will appear when connected.</p>}
-  </main><footer className={styles.footer}><div className={`${styles.container} ${styles.footerGrid}`}><div><a className={styles.brand} href="#home">Saffron &amp; Stone<small>Seasonal Kitchen &amp; Table</small></a><p>Seasonal plates, generous hospitality, and a little reason to stay longer.</p><SeasonalNotes /></div><nav aria-label="Footer navigation"><h2>Explore</h2><a href="#home">Home</a><a href="#story">Our Story</a><a href="#chefs">Our Chefs</a><a href="#gallery">Events &amp; Gallery</a><a href="#reviews">Reviews</a>{notices.length > 0 && <a href="#updates">Latest Updates</a>}</nav><nav aria-label="Footer menu"><h2>Menu</h2>{dishes.slice(0, 3).map(dish => <a key={dish.id} href="#menu">{dish.name} · {price(dish)}</a>)}<a href="#reservations">Reserve a Table</a></nav><div className={styles.footerVisit}><h2>Visit &amp; Hours</h2>{address && <p>{address}</p>}{hours && <p>{hours}</p>}{email && <a href={`mailto:${email}`}>{email}</a>}{sample && <p>Kathmandu (Demo Location)<br />Tue–Sun 12:00 PM–10:30 PM (Sample)</p>}<Link href="/login">Manage with Vinyas <ArrowRight size={13} /></Link><a href="#home" className={styles.backToTop}>Top <ArrowUp size={14} /></a></div></div><div className={`${styles.container} ${styles.footerBottom}`}><p>© {new Date().getFullYear()} Saffron &amp; Stone · Seasonal Kitchen &amp; Table</p><div><Link href="/#showcase">A Vinyas demo</Link><Link href="/privacy">Privacy Policy</Link></div></div></footer></div>;
+    <section id="updates" className={styles.updatesSection} aria-labelledby="updates-title"><div className={styles.container}>
+      <p className={styles.eyebrow}>Notes from the kitchen</p><h2 id="updates-title">Fresh from Saffron &amp; Stone.</h2>
+      {notices.length ? <div className={styles.noticeGrid}>{notices.map(notice => <article key={notice.id}>
+        {publicImage(notice.imageUrl) && <Image src={publicImage(notice.imageUrl)!} alt="" width={600} height={360} unoptimized sizes="(max-width: 760px) 100vw, 33vw" className={styles.noticeImage} />}
+        <time dateTime={notice.publishedAt}>{new Date(notice.publishedAt).toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}</time>
+        <h3>{notice.title}</h3><p>{notice.body}</p>
+      </article>)}</div> : <p className={styles.emptyState}>New updates from our kitchen will appear here soon.</p>}
+    </div></section>
+    <section id="faq" className={styles.faqSection} aria-labelledby="faq-title"><div className={styles.container}>
+      <div className={styles.faqHeading}><div><p className={styles.eyebrow}>Good to know</p><h2 id="faq-title">A Few Helpful Answers.</h2></div><p>Questions about your visit, our menu, or a special occasion? Start here, or send us a message.</p></div>
+      {faq.length ? <div className={styles.faqList}>{faq.map((item, index) => <details key={`${item.question}-${index}`} className={styles.faqItem}>
+        <summary><span>{item.question}</span><ChevronDown size={20} aria-hidden="true" /></summary><p>{item.answer}</p>
+      </details>)}</div> : <p className={styles.emptyState}>Answers to common questions will appear here. <a href="#contact">Ask our team directly.</a></p>}
+    </div></section>
+  </main><footer className={styles.footer}><div className={`${styles.container} ${styles.footerGrid}`}><div><a className={styles.brand} href="#home">Saffron &amp; Stone<small>Seasonal Kitchen &amp; Table</small></a><p>Seasonal plates, generous hospitality, and a little reason to stay longer.</p><SeasonalNotes /></div><nav aria-label="Footer navigation"><h2>Explore</h2><a href="#home">Home</a><a href="#story">Our Story</a><a href="#chefs">Our Chefs</a><a href="#gallery">Events &amp; Gallery</a><a href="#reviews">Reviews</a><a href="#updates">Latest Updates</a><a href="#faq">FAQ</a></nav><nav aria-label="Footer menu"><h2>Menu</h2>{dishes.slice(0, 3).map(dish => <a key={dish.id} href="#menu">{dish.name} · {price(dish)}</a>)}<a href="#reservations">Reserve a Table</a></nav><div className={styles.footerVisit}><h2>Visit &amp; Hours</h2>{address && <p>{address}</p>}{hours && <p>{hours}</p>}{email && <a href={`mailto:${email}`}>{email}</a>}{sample && <p>Kathmandu (Demo Location)<br />Tue–Sun 12:00 PM–10:30 PM (Sample)</p>}<Link href="/login">Manage with Vinyas <ArrowRight size={13} /></Link><a href="#home" className={styles.backToTop}>Top <ArrowUp size={14} /></a></div></div><div className={`${styles.container} ${styles.footerBottom}`}><p>© {new Date().getFullYear()} Saffron &amp; Stone · Seasonal Kitchen &amp; Table</p><div><Link href="/#showcase">A Vinyas demo</Link><Link href="/privacy">Privacy Policy</Link></div></div></footer></div>;
 }

@@ -10,9 +10,9 @@ import { schoolTemplates } from "@/features/content/schoolTemplates";
 import styles from "@/features/content/content-models.module.css";
 
 const demoSections: Record<string, string[]> = {
-  "demo-school": ["about-us", "head-message", "staff", "programs", "testimonials", "gallery", "contact-info"],
-  "demo-restaurant": ["about-us", "menu-items", "chefs", "testimonials", "gallery", "contact-info"],
-  "demo-clothing-store": ["about-us", "products", "testimonials", "gallery", "contact-info"],
+  "demo-school": ["about-us", "head-message", "staff", "programs", "testimonials", "gallery", "faq", "contact-info"],
+  "demo-restaurant": ["about-us", "menu-items", "chefs", "testimonials", "gallery", "faq", "contact-info"],
+  "demo-clothing-store": ["about-us", "products", "testimonials", "gallery", "faq", "contact-info"],
 };
 
 function modelStatus(model: ContentType) {

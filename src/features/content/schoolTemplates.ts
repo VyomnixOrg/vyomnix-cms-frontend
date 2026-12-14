@@ -32,7 +32,7 @@ export const schoolTemplates: SchoolTemplate[] = [
     { key: "email", label: "Public email", type: "text", required: true },
     { key: "phone", label: "Phone", type: "text", required: false },
     { key: "address", label: "Address", type: "longText", required: false },
-    { key: "hours", label: "Office hours", type: "text", required: false },
+    { key: "hours", label: "Opening hours", type: "text", required: false },
   ] },
   { name: "Programs & services", slug: "programs", mode: "collection", description: "What you offer, from courses and admissions to services or products.", entryLabel: "program", icon: "▦", fields: [
     { key: "name", label: "Name", type: "text", required: true },

@@ -7,7 +7,7 @@ import { ContactForm } from "../demo-sites/site-contact-form";
 import { formatPrice, type Product } from "./clothing-content";
 import styles from "./clothing.module.css";
 
-const navigation = [["Home", "#home"], ["Collection", "#collection"], ["About Us", "#story"], ["Studio", "#studio"], ["Contact Us", "#contact"]];
+const navigation = [["Home", "#home"], ["Collection", "#collection"], ["About Us", "#story"], ["Studio", "#studio"], ["Updates", "#updates"], ["FAQ", "#faq"], ["Contact Us", "#contact"]];
 
 export function ClothingExperience({ title, introduction, heroImage, products, footwear, featured, children }: { title: string; introduction: string; heroImage: string; products: Product[]; footwear: Product[]; featured: Product | null; children: ReactNode }) {
   const [query, setQuery] = useState("");

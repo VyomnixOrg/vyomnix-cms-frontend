@@ -1,7 +1,7 @@
 export type Entry = { data: Record<string, unknown> };
 export type Product = { id: string; name: string; summary: string; price: number | null; currency: string; category: string; image: string | null };
-export type Notice = { id: string; title: string; body: string; publishedAt: string };
-export type ClothingData = { about: Entry[]; contact: Entry[]; items: Entry[]; testimonials: Entry[]; gallery: Entry[]; notices: { items: Notice[] } };
+export type Notice = { id: string; title: string; body: string; imageUrl: string | null; publishedAt: string };
+export type ClothingData = { about: Entry[]; contact: Entry[]; items: Entry[]; testimonials: Entry[]; gallery: Entry[]; faq: Entry[]; notices: { items: Notice[] } };
 
 export const asset = (name: string) => `/demo-clothing/${name}.webp`;
 export const text = (value: unknown, fallback = "") => typeof value === "string" && value.trim() ? value.trim() : fallback;
@@ -49,7 +49,8 @@ export async function loadClothing(): Promise<ClothingData | null> {
         items: publishedEntries(tenantSlug: $tenant, typeSlug: $items) { data }
         testimonials: publishedEntries(tenantSlug: $tenant, typeSlug: "testimonials") { data }
         gallery: publishedEntries(tenantSlug: $tenant, typeSlug: "gallery") { data }
-        notices: publishedNotices(tenantSlug: $tenant, limit: 6) { items { id title body publishedAt } }
+        faq: publishedEntries(tenantSlug: $tenant, typeSlug: "faq") { data }
+        notices: publishedNotices(tenantSlug: $tenant, limit: 6) { items { id title body imageUrl publishedAt } }
       }`, variables: { tenant: "demo-clothing-store", items: "products" } }),
     });
     if (!response.ok) return null;

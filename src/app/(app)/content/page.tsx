@@ -10,9 +10,9 @@ import { schoolTemplates } from "@/features/content/schoolTemplates";
 import styles from "@/features/content/content-models.module.css";
 
 const demoSections: Record<string, string[]> = {
-  "demo-school": ["about-us", "head-message", "staff", "programs", "testimonials", "gallery", "faq", "contact-info"],
-  "demo-restaurant": ["about-us", "menu-items", "chefs", "testimonials", "gallery", "faq", "contact-info"],
-  "demo-clothing-store": ["about-us", "products", "testimonials", "gallery", "faq", "contact-info"],
+  "demo-school": ["site-profile", "about-us", "head-message", "staff", "programs", "testimonials", "gallery", "faq"],
+  "demo-restaurant": ["site-profile", "about-us", "menu-items", "chefs", "testimonials", "gallery", "faq"],
+  "demo-clothing-store": ["site-profile", "about-us", "products", "testimonials", "gallery", "faq"],
 };
 
 function modelStatus(model: ContentType) {
@@ -61,6 +61,7 @@ export default function ContentPage() {
   }
 
   const sections = demoSections[tenantSlug] ?? [];
+  const profileModel = models.find(model => model.slug === "site-profile");
   const statisticsAvailable = models.every(model => typeof model.publishedEntryCount === "number" && typeof model.draftEntryCount === "number");
   const visible = models.filter(model => `${model.name} ${model.slug} ${model.description}`.toLowerCase().includes(query.trim().toLowerCase()) && (filter === "all" || filter === model.mode || filter === modelStatus(model).toLowerCase()));
   const summaries = [
@@ -77,6 +78,7 @@ export default function ContentPage() {
       <Link className={styles.primaryButton} href="/content/new"><Plus size={16} /> New model</Link>
     </div>
     <div className={styles.summary} aria-label="Content overview">{summaries.map(summary => <div className={styles.summaryCard} key={summary.label} title={summary.detail}><span className={styles.summaryIcon}><summary.icon size={25} /></span><div><strong>{error ? "—" : summary.value}</strong><p>{summary.label}</p>{summary.label === "Archived" && <small>Not available</small>}</div></div>)}</div>
+    {!loading && !error && profileModel && <div className={styles.profileCallout}><div><strong>Keep your website details current</strong><p>Update your public name, image, location, phone, and email in one place. Publish changes to show them on your website.</p></div><Link href={`/content/${profileModel.id}`}>Edit site profile →</Link></div>}
     {error && <div role="alert" className={styles.error}><p>{error}</p><button type="button" className={styles.secondaryButton} onClick={() => { setLoading(true); void load(); }}>Try again</button></div>}
     {loading ? <p role="status" className={styles.loading}>Loading content models…</p> : !error && <>
       {visible.length ? view === "table" ? <div className={styles.tableShell} role="region" aria-label="Content models table" tabIndex={0}><table className={styles.table}><caption className="sr-only">Content models in this workspace</caption><thead><tr><th scope="col">Model</th><th scope="col">Type</th><th scope="col">Fields</th><th scope="col">Last Updated</th><th scope="col">Status</th></tr></thead><tbody>{visible.map(model => <tr key={model.id}><td><Link href={`/content/${model.id}`}>{model.name}</Link></td><td><span className={`${styles.typeBadge} ${model.mode === "collection" ? styles.collectionBadge : ""}`}>{model.mode === "single" ? "Single entry" : "Collection"}</span></td><td>{model.fields.length} {model.fields.length === 1 ? "field" : "fields"}</td><td>{model.updatedAt ? <time dateTime={model.updatedAt}>{updatedDate(model.updatedAt)}</time> : "—"}</td><td><ModelStatus model={model} /></td></tr>)}</tbody></table></div> : <div className={styles.modelGrid}>{visible.map(model => <article className={styles.modelCard} key={model.id}><div className={styles.cardTop}><Layers3 size={23} /><ModelStatus model={model} /></div><Link href={`/content/${model.id}`}>{model.name}</Link><p>{model.description || model.slug}</p><div><span className={`${styles.typeBadge} ${model.mode === "collection" ? styles.collectionBadge : ""}`}>{model.mode === "single" ? "Single entry" : "Collection"}</span><span>{model.fields.length} fields</span></div><p>Updated {updatedDate(model.updatedAt)}</p></article>)}</div> : <div className={styles.emptyState}><Layers3 size={32} /><h2>{models.length ? "No matching models" : "Your first model starts here"}</h2><p>{models.length ? "Try a different search or filter to find your content model." : "Create a model to give your website’s content a home."}</p>{models.length ? <button type="button" className={styles.secondaryButton} onClick={() => { setQuery(""); setFilter("all"); }}>Clear filters</button> : <Link href="/content/new" className={styles.primaryButton}><Plus size={16} /> Create a model</Link>}</div>}

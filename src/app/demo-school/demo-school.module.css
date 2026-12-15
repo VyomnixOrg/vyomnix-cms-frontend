@@ -45,6 +45,7 @@
 .headerInner { width: min(1232px, calc(100% - 80px)); min-height: 82px; margin: auto; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .brand { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; color: var(--school-deep); }
 .brandMark { position: relative; display: grid; place-items: center; height: 40px; width: 40px; border-radius: 14px; background: var(--school-green); color: white; font-family: School Baskerville, Georgia, serif; font-size: 22px; }
+.brandImage { width: 40px; height: 40px; object-fit: cover; border-radius: 12px; flex-shrink: 0; }
 .brandMark > span { position: absolute; top: 0; right: 3px; color: var(--school-gold); font: 12px School Lato, sans-serif; }
 .brand strong { display: block; font: 700 16px/20px School Baskerville, Georgia, serif; }
 .brand small { display: block; color: var(--school-muted); font-size: 12px; line-height: 16px; }

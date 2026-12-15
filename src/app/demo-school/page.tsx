@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 
 type PublicData = {
   about: PublishedEntry[]; head: PublishedEntry[]; staff: PublishedEntry[];
-  testimonials: PublishedEntry[]; contactInfo: PublishedEntry[]; programs: PublishedEntry[];
+  testimonials: PublishedEntry[]; contactInfo: PublishedEntry[]; siteProfile: PublishedEntry[]; programs: PublishedEntry[];
   faq: PublishedEntry[]; gallery: PublishedEntry[]; publishedNotices: { items: SchoolNotice[] };
 };
 const serverApi = process.env.CMS_API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000";
@@ -31,6 +31,7 @@ async function loadPublished(): Promise<PublicData | null> {
         staff: publishedEntries(tenantSlug: "demo-school", typeSlug: "staff") { data publishedAt }
         testimonials: publishedEntries(tenantSlug: "demo-school", typeSlug: "testimonials") { data publishedAt }
         contactInfo: publishedEntries(tenantSlug: "demo-school", typeSlug: "contact-info") { data publishedAt }
+        siteProfile: publishedEntries(tenantSlug: "demo-school", typeSlug: "site-profile") { data publishedAt }
         programs: publishedEntries(tenantSlug: "demo-school", typeSlug: "programs") { data publishedAt }
         faq: publishedEntries(tenantSlug: "demo-school", typeSlug: "faq") { data publishedAt }
         gallery: publishedEntries(tenantSlug: "demo-school", typeSlug: "gallery") { data publishedAt }
@@ -73,10 +74,10 @@ const admissionSteps = [
   ["Confirm Admission", "Finalize enrollment and join the Demo School family."],
 ];
 
-function Brand({ footer = false }: { footer?: boolean }) {
-  return <Link href="#home" className={`${styles.brand} ${footer ? styles.footerBrand : ""}`} aria-label="Demo School home">
-    <span className={styles.brandMark}>D<span aria-hidden="true">✦</span></span>
-    <span><strong>Demo School</strong><small>Learn · Grow · Achieve</small></span>
+function Brand({ footer = false, name = "Demo School", image }: { footer?: boolean; name?: string; image?: string | null }) {
+  return <Link href="#home" className={`${styles.brand} ${footer ? styles.footerBrand : ""}`} aria-label={`${name} home`}>
+    {image ? <Image src={image} alt="" width={40} height={40} unoptimized className={styles.brandImage} /> : <span className={styles.brandMark}>{name.slice(0, 1)}<span aria-hidden="true">✦</span></span>}
+    <span><strong>{name}</strong><small>Learn · Grow · Achieve</small></span>
   </Link>;
 }
 
@@ -96,10 +97,13 @@ export default async function DemoSchoolPage() {
   }) : sampleGallery;
   const stories = data ? ordered(data.testimonials).map(({ data: item }) => ({ name: text(item.name), quote: text(item.quote), relationship: text(item.relationship), photo: publicImage(item.photo) })) : sampleStories;
   const contact = data?.contactInfo[0]?.data;
-  const address = text(contact?.address, data ? "" : "123 Learning Lane, Green Valley");
-  const phone = text(contact?.phone, data ? "" : "+91 00000 00000");
-  const email = text(contact?.email, data ? "" : "admissions@demoschool.edu");
-  const hours = text(contact?.hours, data ? "" : "Mon – Fri, 8:00 AM – 4:00 PM");
+  const profile = data?.siteProfile?.[0]?.data;
+  const siteName = text(profile?.name, "Demo School");
+  const profileImage = publicImage(profile?.profileImage);
+  const address = text(profile?.address, text(contact?.address, data ? "" : "123 Learning Lane, Green Valley"));
+  const phone = text(profile?.phone, text(contact?.phone, data ? "" : "+91 00000 00000"));
+  const email = text(profile?.email, text(contact?.email, data ? "" : "admissions@demoschool.edu"));
+  const hours = text(profile?.hours, text(contact?.hours, data ? "" : "Mon – Fri, 8:00 AM – 4:00 PM"));
   const programImages = [images.earlyYears, images.primary, images.secondary, images.senior];
   const contactRows = [
     [address, "6d5d88c5e255fe6e.svg", undefined],
@@ -112,7 +116,7 @@ export default async function DemoSchoolPage() {
     <a href="#main" className={styles.skipLink}>Skip to content</a>
     <div className={styles.announcement}><div className={styles.announcementInner}><p><span>Admissions Open</span> Admissions Open for 2026–27 | Build a brighter future with us!</p><Link href="/demo-sites">A Vinyas demo <ArrowUpRight size={12} /></Link></div></div>
     <header className={styles.header}><div className={styles.headerInner}>
-      <Brand />
+      <Brand name={siteName} image={profileImage} />
       <nav className={styles.desktopNav} aria-label="Main navigation">{navigation.map(([label, href]) => <a href={href} key={href}>{label}</a>)}</nav>
       <div className={styles.headerActions}><a href="#notices" className={styles.searchButton} aria-label="Search school notices"><Search size={16} /></a><a href="#contact" className={styles.primaryAction}>Enquire Now <ArrowUpRight size={16} /></a>
         <MobileSchoolNavigation links={navigation} />
@@ -122,7 +126,7 @@ export default async function DemoSchoolPage() {
       <section className={styles.hero} aria-labelledby="hero-title">
         <img className={styles.heroLeaf} src={asset("af5b237b645d09db.svg")} alt="" />
         <div className={styles.heroInner}><div className={styles.heroCopy}>
-          <p className={styles.eyebrow}><Leaf size={14} aria-hidden="true" /> Welcome to Demo School</p>
+          <p className={styles.eyebrow}><Leaf size={14} aria-hidden="true" /> Welcome to {siteName}</p>
           <h1 id="hero-title">{title || <>A Place to Learn <br />and <em>Belong.</em></>}</h1>
           <p className={styles.heroText}>{introduction}</p>
           <a href="#about" className={styles.primaryAction}>Explore Our School <ArrowUpRight size={16} /></a>
@@ -192,10 +196,10 @@ export default async function DemoSchoolPage() {
       {!data && <p className={styles.apiError} role="status">The CMS is currently unavailable. Showing sample content for the Demo School preview.</p>}
     </main>
     <footer className={styles.footer}><div className={`${styles.container} ${styles.footerInner}`}>
-      <div className={styles.footerIntro}><Brand footer /><p>A welcoming place for curious minds, meaningful learning, and a connected school community.</p></div>
+      <div className={styles.footerIntro}><Brand footer name={siteName} image={profileImage} /><p>A welcoming place for curious minds, meaningful learning, and a connected school community.</p></div>
       <nav aria-label="Footer quick links"><h2>Quick Links</h2>{navigation.slice(0, 4).map(([label, href]) => <a key={href} href={href}>{label}</a>)}<a href="#gallery">Gallery</a></nav>
       <nav aria-label="Footer information"><h2>Information</h2><a href="#notices">Notices</a><a href="#events">Events</a><a href="#admissions">Admissions</a><a href="#contact">Contact</a><Link href="/login">CMS admin <ArrowUpRight size={12} /></Link></nav>
-      <div className={styles.footerContact}>{address && <p>{address}</p>}<h2>School Updates &amp; Contact</h2>{email && <a href={`mailto:${email}`}>{email}</a>}<UpdatesForm /></div>
-    </div><div className={`${styles.container} ${styles.footerBottom}`}><p>© {new Date().getFullYear()} Demo School. All rights reserved.</p><div><Link href="/demo-sites">Powered by Vinyas <ArrowUpRight size={12} /></Link><a href="#home" className={styles.backToTop}>Top <ArrowUp size={12} /></a></div></div></footer>
+      <div className={styles.footerContact}>{address && <p>{address}</p>}<h2>School Updates &amp; Contact</h2>{email && <a href={`mailto:${email}`}>{email}</a>}{phone && <a href={`tel:${phone.replace(/[^+\d]/g, "")}`}>{phone}</a>}<UpdatesForm /></div>
+    </div><div className={`${styles.container} ${styles.footerBottom}`}><p>© {new Date().getFullYear()} {siteName}. All rights reserved.</p><div><Link href="/demo-sites">Powered by Vinyas <ArrowUpRight size={12} /></Link><a href="#home" className={styles.backToTop}>Top <ArrowUp size={12} /></a></div></div></footer>
   </div>;
 }

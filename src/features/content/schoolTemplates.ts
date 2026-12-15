@@ -3,6 +3,14 @@ import type { ContentType, Field } from "./api";
 export type SchoolTemplate = Omit<ContentType, "id"> & { description: string; entryLabel: string; icon: string };
 
 export const schoolTemplates: SchoolTemplate[] = [
+  { name: "Site profile", slug: "site-profile", mode: "single", description: "Your public name, logo, location, phone, and email across the website.", entryLabel: "site profile", icon: "◈", fields: [
+    { key: "name", label: "Public name", type: "text", required: true },
+    { key: "profileImage", label: "Logo or profile image", type: "image", required: false },
+    { key: "email", label: "Public email", type: "text", required: false },
+    { key: "phone", label: "Phone number", type: "text", required: false },
+    { key: "address", label: "Location or address", type: "longText", required: false },
+    { key: "hours", label: "Opening hours", type: "text", required: false },
+  ] },
   { name: "About us", slug: "about-us", mode: "single", description: "The introduction and main image on the school website.", entryLabel: "about page", icon: "✦", fields: [
     { key: "title", label: "Main headline", type: "text", required: true },
     { key: "description", label: "School introduction", type: "longText", required: false },

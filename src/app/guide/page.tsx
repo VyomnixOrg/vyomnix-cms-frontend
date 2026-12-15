@@ -66,7 +66,7 @@ export default function GuidePage() {
 
             <Section id="content" number="02" eyebrow="WEBSITE CONTENT" title="Edit a page or add an item" intro="Your website is organized into sections such as About us, staff, products, menus, or testimonials. The available sections depend on your website." icon={FilePenLine}>
               <Steps items={[<>Open <Link href="/content">Content Models</Link> and choose the section you want to change.</>, <>Select an existing entry to edit it, or choose <strong>+ Add entry</strong> for a new item. Some sections contain one page; others contain a list of entries.</>, <>Fill in the fields. Fields marked with an asterisk are required. For a new list item, check its <strong>URL name</strong> before saving.</>, <>Choose <strong>Save draft</strong> to keep working, or <strong>Save &amp; publish</strong> when it is ready for visitors.</>]} />
-              <Tip>A new content model creates a place to store content; it does not automatically add a new section to a custom website. Ask the Vinyas team if your site needs a new layout or section.</Tip>
+              <Tip>Use <strong>Site profile</strong> to update the public name, logo, location, phone number, email, and opening hours in one place. Publish it to update the supported website header, contact section, and footer. A new content model creates a place to store content; it does not automatically add a new section to a custom website.</Tip>
             </Section>
 
             <Section id="publish" number="03" eyebrow="PUBLISH WITH CONFIDENCE" title="Know what visitors can see" intro="Draft and published versions are separate, so you can prepare changes without changing the live website." icon={MonitorUp}>

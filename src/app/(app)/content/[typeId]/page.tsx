@@ -160,7 +160,7 @@ export default function TypePage() {
     <details className="rounded-xl border bg-card p-5"><summary className="cursor-pointer text-base font-semibold">Advanced: section fields and settings</summary><div className="mt-4 space-y-4"><p className="text-sm text-muted-foreground">With entries present, existing fields can change labels and new fields must be optional.</p>
       <label className="block text-sm">Display name<input className={inputClass} value={typeName} onChange={e => setTypeName(e.target.value)} /></label><FieldBuilder fields={fields} onChange={setFields} lockedKeys={type.fields.map(field => field.key)} />
       <div className="flex gap-2"><Button disabled={busy} onClick={() => void act(async () => { const updated = await updateType(typeId, typeName, fields); setType(updated); setFields(updated.fields); }, "Type updated")}>Save type</Button>
-        {!entries.length && <Button variant="outline" disabled={busy} onClick={() => { if (window.confirm("Delete this empty content type?")) void act(async () => { await deleteType(typeId); window.location.href = "/content"; }, "Type deleted"); }}>Delete type</Button>}
+        {!entries.length && type.slug !== "site-profile" && <Button variant="outline" disabled={busy} onClick={() => { if (window.confirm("Delete this empty content type?")) void act(async () => { await deleteType(typeId); window.location.href = "/content"; }, "Type deleted"); }}>Delete type</Button>}
       </div>
     </div></details>
     <CodeGenerator model={type} />

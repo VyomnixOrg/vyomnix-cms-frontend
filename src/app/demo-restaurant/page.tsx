@@ -27,6 +27,7 @@ export default async function RestaurantDemoPage() {
   const profileImage = publicImage(profile?.profileImage);
   const dishes = data ? ordered(data.items).map(toDish) : sampleDishes;
   const chefs = data ? ordered(data.chefs ?? []).map(({ data: chef }) => ({ name: text(chef.name, "Our chef"), role: text(chef.role), bio: text(chef.bio), image: publicImage(chef.photo) })) : sampleChefs;
+  const staff = ordered(data?.staff ?? []).map(({ data: person }) => ({ name: text(person.name), role: text(person.role), bio: text(person.bio), image: publicImage(person.photo) })).filter(person => person.name);
   const reviews = data ? ordered(data.testimonials).map(({ data: review }) => ({ name: text(review.name, "Our guest"), quote: text(review.quote), relationship: text(review.relationship) })) : sampleReviews;
   const gallery = data ? ordered(data.gallery).map(toGallery).filter(item => item !== null) : sampleGallery;
   const notices = data?.notices.items ?? [];
@@ -42,7 +43,7 @@ export default async function RestaurantDemoPage() {
 
   return <div className={styles.site} id="home"><a href="#main" className={styles.skipLink}>Skip to content</a><RestaurantHeader name={siteName} image={profileImage} /><main id="main">
     <section className={`${styles.imageSection} ${styles.hero}`} aria-labelledby="restaurant-title"><Image src={publicImage(about?.photo) ?? asset("hero")} alt="A warm restaurant dining room with wooden tables and pendant lighting" fill unoptimized priority sizes="100vw" /><div className={styles.imageShade} /><div className={styles.container}><div className={styles.heroCopy}><p className={styles.eyebrow}>{siteName} · Seasonal Kitchen &amp; Table</p><h1 id="restaurant-title">{text(about?.title) || <>A Taste of Something <br />Extraordinary.</>}</h1><p>{text(about?.description, "Seasonal plates, generous hospitality, and a little reason to stay longer—crafted daily in a warm terracotta dining room.")}</p><div className={styles.heroActions}><a className={styles.primaryButton} href="#menu">Explore Our Menu</a><a className={styles.lightButton} href="#reservations">Reserve a Table</a></div></div></div></section>
-    <RestaurantExperience brandName={siteName} dishes={dishes} chefs={chefs} reviews={reviews} gallery={gallery} sample={sample} story={story} earliestDate={earliestDate} visit={visit} address={address}>
+    <RestaurantExperience brandName={siteName} dishes={dishes} chefs={chefs} staff={staff} reviews={reviews} gallery={gallery} sample={sample} story={story} earliestDate={earliestDate} visit={visit} address={address}>
       <section className={styles.benefitsSection} aria-labelledby="benefits-title"><div className={styles.container}><p className={styles.eyebrow}>Why dine with us</p><h2 id="benefits-title">Thoughtful Craft at Every Table.</h2><div className={styles.benefitGrid}>{benefits.map(benefit => <article key={benefit.title}><benefit.icon size={22} /><h3>{benefit.title}</h3><p>{benefit.description}</p></article>)}</div></div></section>
     </RestaurantExperience>
     <section id="updates" className={styles.updatesSection} aria-labelledby="updates-title"><div className={styles.container}>

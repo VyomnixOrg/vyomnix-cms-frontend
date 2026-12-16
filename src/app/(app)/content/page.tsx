@@ -11,7 +11,7 @@ import styles from "@/features/content/content-models.module.css";
 
 const demoSections: Record<string, string[]> = {
   "demo-school": ["site-profile", "about-us", "head-message", "staff", "programs", "testimonials", "gallery", "faq"],
-  "demo-restaurant": ["site-profile", "about-us", "menu-items", "chefs", "testimonials", "gallery", "faq"],
+  "demo-restaurant": ["site-profile", "about-us", "menu-items", "chefs", "staff", "testimonials", "gallery", "faq"],
   "demo-clothing-store": ["site-profile", "about-us", "products", "testimonials", "gallery", "faq"],
 };
 

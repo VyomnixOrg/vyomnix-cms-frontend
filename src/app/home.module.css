@@ -94,36 +94,38 @@
 @media (max-width:570px) { .eyebrow { font-size:8px; letter-spacing:1.6px; }.hero h1 { font-size:clamp(50px,12.4vw,70px); }.editorBody { grid-template-columns:76px minmax(0,1fr); min-height:410px; }.editorRail { padding:14px 5px; }.editorRailBrand { margin:0 2px 20px; }.editorRailBrand span,.editorRailLabel,.editorRailSub,.editorRailDivider { display:none; }.editorRailItem { justify-content:center; font-size:0; padding:9px 0; }.editorContent { padding:19px 15px 16px; }.editorTitleRow { margin:13px 0 19px; }.editorTitleRow h2 { font-size:20px; }.publishedBadge { font-size:8px; }.windowBar { padding:0 10px; }.windowBar > span:nth-child(2) { font-size:8px; }.windowSecure { display:none; }.fieldGroup { margin-bottom:11px; }.textField { min-height:56px; }.editorBottom { margin-top:12px; }.liveCard { min-width:205px; }.heroBottomInner { font-size:7px; letter-spacing:1px; }.capabilityGrid { grid-template-columns:1fr; }.capabilityCard { min-height:170px; }.capabilityCard h3 { margin-top:25px; }.workflowGrid { grid-template-columns:1fr; gap:28px; }.workflowIcon { margin-top:25px; }.workflowStep h3 { margin-top:16px; }.aboutRibbon strong { font-size:20px; }.footerMain { grid-template-columns:1fr 1fr; }.footerColumn:last-child { grid-column:1/-1; }.footerBottom { align-items:flex-start; flex-direction:column; } }
 @media (prefers-reduced-motion:reduce) { .page *, .page *::before, .page *::after { scroll-behavior:auto!important; transition-duration:.01ms!important; animation-duration:.01ms!important; } }
 
-/* The public site uses a deeper editorial palette than the workspace UI. */
-.page { --ink:#102441; --navy:#081d3a; --blue:#1e67d1; --cyan:#8ce4f3; background:#f7f8f6; font-family:Arial,Helvetica,sans-serif; }
+/* The public site carries the brighter blue from the Vinyas mark. */
+.page { --ink:#102b57; --navy:#174fae; --blue:#176ce5; --cyan:#a3ecff; background:#f7f9fd; font-family:Arial,Helvetica,sans-serif; }
 .header { border-bottom:1px solid rgba(18,49,91,.08); background:rgba(255,255,255,.92); box-shadow:0 10px 34px rgba(9,30,59,.035); }
 .desktopNav { gap:7px; padding:5px; border:1px solid #e8edf2; border-radius:99px; background:#f6f8fa; }
 .desktopNav a { padding:9px 12px; border-radius:99px; color:#43546b; font-size:12px; transition:background .2s,color .2s; }
 .desktopNav a:hover { background:#fff; color:#0b4da0; }
-.headerCta { min-height:43px; border-radius:99px; background:#123d7a; }
-.hero { background:radial-gradient(circle at 78% 30%,#1d5395 0,transparent 42%),radial-gradient(circle at 10% 110%,#113a73 0,transparent 43%),#071b36; }
+.headerCta { min-height:43px; border-radius:99px; background:#176ce5; box-shadow:0 9px 22px rgba(23,108,229,.17); }
+.headerCta:hover { background:#1458c5; }
+.mobilePanel .mobilePanelCta { background:#176ce5; }
+.hero { background:radial-gradient(circle at 78% 30%,#368cf2 0,transparent 43%),radial-gradient(circle at 8% 110%,#236fd9 0,transparent 45%),linear-gradient(135deg,#1b65d4,#1454bd 72%,#1049ad); }
 .hero::before { position:absolute; inset:0; content:""; pointer-events:none; opacity:.16; background-image:linear-gradient(rgba(150,192,238,.28) 1px,transparent 1px),linear-gradient(90deg,rgba(150,192,238,.28) 1px,transparent 1px); background-size:72px 72px; mask-image:linear-gradient(90deg,transparent,#000 45%); }
 .hero::after { position:absolute; right:-11%; top:-26%; width:55vw; height:55vw; border:1px solid rgba(160,220,255,.13); border-radius:50%; content:""; pointer-events:none; }
-.heroGlow { right:-12%; top:7%; background:radial-gradient(circle,rgba(65,152,249,.28),transparent 68%); }
+.heroGlow { right:-12%; top:7%; background:radial-gradient(circle,rgba(125,210,255,.33),transparent 68%); }
 .heroInner { width:min(100% - 64px,1320px); min-height:730px; grid-template-columns:minmax(0,.93fr) minmax(0,1.07fr); gap:45px; padding:84px 0 95px; }
 .eyebrow { color:#9dd7ed; }
 .eyebrowLine { background:#83d8ec; }
 .hero h1 { color:#fff; font-size:clamp(60px,6.2vw,88px); letter-spacing:-.08em; line-height:.98; text-wrap:balance; }
 .hero h1 span { color:#9adcf2; }
-.heroLead { max-width:495px; color:#bbcee2; font-size:17px; line-height:1.75; }
+.heroLead { max-width:495px; color:#e3eeff; font-size:17px; line-height:1.75; }
 .primaryCta { border-radius:99px; background:#fff; color:#0b3268; box-shadow:0 18px 45px rgba(0,8,29,.2); }
 .primaryCta:hover { background:#dff5ff; color:#082c5c; box-shadow:0 21px 48px rgba(0,8,29,.26); }
 .textCta { color:#dbf1fb; }
 .textCta:hover { color:#fff; }
-.heroFoot { color:#8baac7; }
-.heroFootLine { background:#7ba1c2; }
+.heroFoot { color:#d2e5ff; }
+.heroFootLine { background:#c4dcff; }
 .heroVisual { padding:34px 15px 44px 0; }
 .visualHalo { inset:7% -2% 4% 2%; border:1px solid rgba(190,223,249,.28); border-radius:30px; background:linear-gradient(140deg,rgba(155,205,250,.2),rgba(39,100,170,.08)); transform:rotate(-4deg); }
 .editorWindow { border:1px solid rgba(193,215,239,.85); border-radius:19px; box-shadow:0 45px 100px rgba(0,10,36,.36),0 12px 28px rgba(0,10,36,.16); }
 .editorRail { background:#edf3fb; }
 .liveCard { right:-13px; bottom:3px; border-radius:15px; box-shadow:0 23px 55px rgba(0,12,39,.3); }
-.heroBottom { border-top:1px solid rgba(177,215,247,.16); background:rgba(2,16,38,.23); }
-.heroBottomInner { min-height:75px; color:#c4d7ea; font-size:10px; letter-spacing:1.25px; }
+.heroBottom { border-top:1px solid rgba(220,239,255,.22); background:rgba(12,57,143,.24); }
+.heroBottomInner { min-height:75px; color:#e0edff; font-size:10px; letter-spacing:1.25px; }
 .heroBottomInner span { display:flex; align-items:center; gap:14px; }
 .heroBottomInner b { color:#73c9e8; font-size:11px; }
 .platform { padding:130px 0 115px; background:#f9faf8; }
@@ -160,7 +162,9 @@
 .everydayList span { padding-top:2px; color:#2b75bc; font-size:11px; font-weight:800; letter-spacing:1px; }
 .everydayList p { max-width:440px; margin:0; color:#63788b; font-size:13px; line-height:1.65; }
 .everydayList strong { color:#183757; }
-.workflow { background:radial-gradient(circle at 95% 15%,rgba(44,113,188,.32),transparent 35%),#081e3b; }
+.workflow { background:radial-gradient(circle at 95% 15%,rgba(111,199,255,.28),transparent 35%),linear-gradient(135deg,#175dc9,#164fae); }
+.workflowHeading > p,.workflowStep p,.workflowNote > span { color:#dceaff; }
+.workflowStep > span { color:#c7e4ff; }
 .workflowStep { border-color:rgba(163,206,242,.29); }
 .workflowIcon { border-radius:16px; background:rgba(117,190,245,.1); }
 .showcase { background:#f5f7f6; }
@@ -168,9 +172,12 @@
 .demoImage { aspect-ratio:1.27; }
 .demoCard h3 { font-size:27px; }
 .aboutRibbon { border:1px solid #d6e5f1; border-radius:20px; background:linear-gradient(105deg,#edf4fc,#dcecf7); }
-.finalInner { border-radius:24px; background:radial-gradient(circle at 90% 10%,rgba(68,149,232,.35),transparent 35%),linear-gradient(125deg,#071d39,#123e79); }
+.finalInner { border-radius:24px; background:radial-gradient(circle at 90% 10%,rgba(123,208,255,.31),transparent 35%),linear-gradient(125deg,#176ce5,#124cac); }
+.finalInner p:last-child { color:#e0edff; }
 .finalPrimary,.finalSecondary { border-radius:99px; }
-.footer { background:#06172e; }
+.footer { background:#164aa5; }
+.footerBrand p,.footerColumn a,.footerColumn > span,.footerBottom { color:#e0ecff; }
+.brandCaptionLight { color:#d5e8ff; }
 @media (max-width:1100px) { .desktopNav { gap:1px; }.desktopNav a { padding-inline:8px; }.heroInner { gap:24px; }.hero h1 { font-size:clamp(58px,6.2vw,80px); } }
 @media (max-width:900px) { .heroInner { grid-template-columns:1fr; max-width:700px; padding:76px 0 80px; }.heroVisual { padding:20px 10px 44px 0; }.sectionIntro { grid-template-columns:1fr; gap:17px; }.sectionIntro .sectionLabel,.sectionIntro h2,.sectionIntro > p:last-child { grid-column:1; }.heroVisual { max-width:700px; }.everydayGrid { grid-template-columns:1fr; gap:65px; }.everydayVisual { width:min(100%,650px); }.everydayPhoto { height:490px; }.everydayCopy { max-width:700px; } }
 @media (max-width:767px) { .heroInner { width:min(100% - 36px,620px); padding:67px 0 70px; }.hero h1 { font-size:clamp(56px,11.5vw,76px); }.heroLead { font-size:15px; }.heroBottomInner { min-height:62px; }.heroBottomInner span:nth-child(2) { display:none; }.everyday { padding:78px 0 90px; }.everydayPhoto { height:410px; }.everydayCopy h2 { font-size:clamp(43px,9vw,60px); }.platform { padding:88px 0; } }

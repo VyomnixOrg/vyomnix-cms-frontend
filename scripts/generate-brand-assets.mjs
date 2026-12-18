@@ -6,10 +6,17 @@ import sharp from "sharp";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const mobile = path.resolve(root, "../vyomnix-cms-mobile-app/assets/images");
 const webOnly = process.argv.includes("--web-only");
+const mobileOnly = process.argv.includes("--mobile-only");
+if (webOnly && mobileOnly) throw new Error("Choose either --web-only or --mobile-only.");
 const brand = path.join(root, "public/brand");
 const icon = await readFile(path.join(brand, "icon.svg"));
 const mark = await readFile(path.join(brand, "mark.svg"));
 const monochrome = await readFile(path.join(brand, "monochrome.svg"));
+const iconSource = icon.toString();
+const mobileIconSource = iconSource.replace('<rect x="32" y="32" width="448" height="448" rx="100" fill="url(#tile)"/>', '<rect width="512" height="512" fill="url(#tile)"/>');
+if (mobileIconSource === iconSource) throw new Error("Vinyas icon background changed; update the opaque mobile icon rendering.");
+const mobileIcon = Buffer.from(mobileIconSource);
+const adaptiveBackground = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="432" height="432"><defs><linearGradient id="blue" x2="1" y2="1"><stop stop-color="#3190ff"/><stop offset=".5" stop-color="#176ce5"/><stop offset="1" stop-color="#1455c7"/></linearGradient></defs><rect width="432" height="432" fill="url(#blue)"/></svg>`);
 
 if (!webOnly) await mkdir(mobile, { recursive: true });
 async function render(svg, size, destination) {
@@ -24,18 +31,22 @@ async function mobileMark(svg, canvasSize, markWidth, background, destination) {
 }
 
 await Promise.all([
-  render(icon, 512, path.join(root, "src/app/icon.png")),
-  render(icon, 180, path.join(root, "src/app/apple-icon.png")),
+  ...(!mobileOnly ? [
+    render(icon, 512, path.join(root, "src/app/icon.png")),
+    render(icon, 180, path.join(root, "src/app/apple-icon.png")),
+  ] : []),
   ...(!webOnly ? [
-    mobileMark(mark, 1024, 390, "#176ce5", path.join(mobile, "icon.png")),
+    render(mobileIcon, 1024, path.join(mobile, "icon.png")),
     render(icon, 512, path.join(mobile, "splash-icon.png")),
-    mobileMark(mark, 432, 180, "#00000000", path.join(mobile, "android-icon-foreground.png")),
-    mobileMark(monochrome, 432, 180, "#00000000", path.join(mobile, "android-icon-monochrome.png")),
-    mobileMark(monochrome, 432, 238, "#00000000", path.join(mobile, "notification-icon.png")),
+    render(adaptiveBackground, 432, path.join(mobile, "android-icon-background.png")),
+    mobileMark(mark, 432, 186, "#00000000", path.join(mobile, "android-icon-foreground.png")),
+    mobileMark(monochrome, 432, 186, "#00000000", path.join(mobile, "android-icon-monochrome.png")),
+    mobileMark(monochrome, 432, 252, "#00000000", path.join(mobile, "notification-icon.png")),
     render(icon, 48, path.join(mobile, "favicon.png")),
   ] : []),
 ]);
 
+if (!mobileOnly) {
 // ICO supports PNG-encoded entries. Include the sizes browsers request most often.
 const icoSizes = [16, 32, 48];
 const entries = await Promise.all(icoSizes.map(size => sharp(icon, { density: 300 }).resize(size, size).png().toBuffer()));
@@ -69,4 +80,5 @@ const social = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630
   <text x="100" y="500" fill="#d2e6f5" font-family="Arial,Helvetica,sans-serif" font-size="31">One CMS. Many expressions.</text>
 </svg>`;
 await sharp(Buffer.from(social)).png().toFile(path.join(root, "src/app/opengraph-image.png"));
-console.log(`Generated Vinyas ${webOnly ? "web" : "web and mobile"} brand assets.`);
+}
+console.log(`Generated Vinyas ${webOnly ? "web" : mobileOnly ? "mobile" : "web and mobile"} brand assets.`);

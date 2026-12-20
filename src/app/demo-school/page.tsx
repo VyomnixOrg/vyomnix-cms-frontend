@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowRight, ArrowUp, ArrowUpRight, ChevronDown, Leaf, Search } from "lucide-react";
 import { ContactForm, UpdatesForm } from "./contact-form";
 import { MobileSchoolNavigation, ParentTestimonials, SchoolGallery, SchoolNotices } from "./school-sections";
-import { asset, images, ordered, publicImage, sampleFaq, sampleGallery, sampleNotices, samplePrograms, sampleStories, text, type PublishedEntry, type SchoolNotice } from "./school-content";
+import { asset, images, ordered, publicImage, sampleEvents, sampleFaq, sampleGallery, sampleNotices, samplePrograms, sampleStories, text, upcomingEvents, type PublishedEntry, type SchoolNotice } from "./school-content";
 import styles from "./demo-school.module.css";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 type PublicData = {
   about: PublishedEntry[]; head: PublishedEntry[]; staff: PublishedEntry[];
   testimonials: PublishedEntry[]; contactInfo: PublishedEntry[]; siteProfile: PublishedEntry[]; programs: PublishedEntry[];
-  faq: PublishedEntry[]; gallery: PublishedEntry[]; publishedNotices: { items: SchoolNotice[] };
+  faq: PublishedEntry[]; gallery: PublishedEntry[]; events: PublishedEntry[]; publishedNotices: { items: SchoolNotice[] };
 };
 const serverApi = process.env.CMS_API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000";
 
@@ -35,6 +35,7 @@ async function loadPublished(): Promise<PublicData | null> {
         programs: publishedEntries(tenantSlug: "demo-school", typeSlug: "programs") { data publishedAt }
         faq: publishedEntries(tenantSlug: "demo-school", typeSlug: "faq") { data publishedAt }
         gallery: publishedEntries(tenantSlug: "demo-school", typeSlug: "gallery") { data publishedAt }
+        events: publishedEntries(tenantSlug: "demo-school", typeSlug: "events") { data publishedAt }
         publishedNotices(tenantSlug: "demo-school", limit: 12) { items { id title body imageUrl publishedAt } }
       }` }),
     });
@@ -90,6 +91,7 @@ export default async function DemoSchoolPage() {
   const staff = ordered(data?.staff ?? []);
   const programs = ordered(data ? data.programs : samplePrograms);
   const faq = ordered(data ? data.faq : sampleFaq);
+  const events = upcomingEvents(data?.events ?? sampleEvents());
   const notices = (data ? data.publishedNotices.items : sampleNotices).map(notice => ({ ...notice, imageUrl: publicImage(notice.imageUrl) }));
   const gallery = data ? ordered(data.gallery).flatMap(({ data: item }) => {
     const image = publicImage(item.image);
@@ -163,11 +165,9 @@ export default async function DemoSchoolPage() {
       <section id="notices" className={styles.updatesSection} aria-label="School notices and events"><div className={`${styles.container} ${styles.updatesGrid}`}>
         <SchoolNotices notices={notices} />
         <div id="events"><div className={styles.sectionHeading}><h2>Upcoming Events</h2><a href="#contact" className={styles.textLink}>Enquire <ArrowRight size={14} /></a></div>
-          {data ? <div className={styles.eventCard}><span className={styles.eventIcon}><Leaf size={22} /></span><div><h3>Come and see our school</h3><p>Meet our teachers and explore the campus. Contact the school for upcoming open days and events.</p><a href="#contact" className={styles.textLink}>Arrange a visit <ArrowRight size={14} /></a></div></div> : <>
-            <article className={styles.eventCard}><div className={styles.eventDate}><span>Jan</span><strong>18</strong></div><div><h3>Open House &amp; School Walk</h3><p>9:30 AM – 12:30 PM · Main Courtyard</p><p>Meet our faculty, tour classrooms, and explore student project exhibits.</p></div></article>
-            <article className={styles.eventCard}><div className={styles.eventDate}><span>Feb</span><strong>04</strong></div><div><h3>Annual Science &amp; Botany Exhibition</h3><p>10:00 AM – 3:00 PM · Discovery Hall</p><p>Student-led exhibits on renewable energy, robotics, and campus ecology.</p></div></article>
-            <p className={styles.sampleCaption}>Sample events for this website preview.</p>
-          </>}
+          {events.map(event => <article className={styles.eventCard} key={`${event.date}-${event.title}`}><div className={styles.eventDate}><span>{new Date(`${event.date}T12:00:00Z`).toLocaleString("en-US", { month: "short", timeZone: "UTC" })}</span><strong>{event.date.slice(8, 10)}</strong></div><div><h3>{event.title}</h3>{(event.time || event.location) && <p>{[event.time, event.location].filter(Boolean).join(" · ")}</p>}{event.description && <p>{event.description}</p>}{event.photo && <Image src={event.photo} alt="" width={340} height={190} className={styles.eventPhoto} />}</div></article>)}
+          {!events.length && <div className={styles.eventCard}><span className={styles.eventIcon}><Leaf size={22} /></span><div><h3>More moments ahead</h3><p>Upcoming school events will appear here when the team publishes them. Contact us for the latest calendar.</p><a href="#contact" className={styles.textLink}>Ask about events <ArrowRight size={14} /></a></div></div>}
+          {!data && <p className={styles.sampleCaption}>Sample events for this website preview.</p>}
         </div>
       </div></section>
 

@@ -13,10 +13,10 @@ const icon = await readFile(path.join(brand, "icon.svg"));
 const mark = await readFile(path.join(brand, "mark.svg"));
 const monochrome = await readFile(path.join(brand, "monochrome.svg"));
 const iconSource = icon.toString();
-const mobileIconSource = iconSource.replace('<rect x="32" y="32" width="448" height="448" rx="100" fill="url(#tile)"/>', '<rect width="512" height="512" fill="url(#tile)"/>');
+const mobileIconSource = iconSource.replace('<rect x="8" y="8" width="496" height="496" rx="86" fill="#005CFD"/>', '<rect width="512" height="512" fill="#005CFD"/>');
 if (mobileIconSource === iconSource) throw new Error("Vinyas icon background changed; update the opaque mobile icon rendering.");
 const mobileIcon = Buffer.from(mobileIconSource);
-const adaptiveBackground = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="432" height="432"><defs><linearGradient id="blue" x2="1" y2="1"><stop stop-color="#3190ff"/><stop offset=".5" stop-color="#176ce5"/><stop offset="1" stop-color="#1455c7"/></linearGradient></defs><rect width="432" height="432" fill="url(#blue)"/></svg>`);
+const adaptiveBackground = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="432" height="432"><rect width="432" height="432" fill="#005CFD"/></svg>`);
 
 if (!webOnly) await mkdir(mobile, { recursive: true });
 async function render(svg, size, destination) {
@@ -39,8 +39,8 @@ await Promise.all([
     render(mobileIcon, 1024, path.join(mobile, "icon.png")),
     render(icon, 512, path.join(mobile, "splash-icon.png")),
     render(adaptiveBackground, 432, path.join(mobile, "android-icon-background.png")),
-    mobileMark(mark, 432, 186, "#00000000", path.join(mobile, "android-icon-foreground.png")),
-    mobileMark(monochrome, 432, 186, "#00000000", path.join(mobile, "android-icon-monochrome.png")),
+    mobileMark(mark, 432, 280, "#00000000", path.join(mobile, "android-icon-foreground.png")),
+    mobileMark(monochrome, 432, 280, "#00000000", path.join(mobile, "android-icon-monochrome.png")),
     mobileMark(monochrome, 432, 252, "#00000000", path.join(mobile, "notification-icon.png")),
     render(icon, 48, path.join(mobile, "favicon.png")),
   ] : []),
@@ -70,8 +70,7 @@ await writeFile(path.join(root, "src/app/favicon.ico"), Buffer.concat([header, .
 
 const iconData = icon.toString("base64");
 const social = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-  <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#176ce5"/><stop offset="1" stop-color="#1048ad"/></linearGradient></defs>
-  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="#005CFD"/>
   <circle cx="1050" cy="-70" r="400" fill="#25b9f1" opacity=".09"/>
   <circle cx="80" cy="690" r="320" fill="#25b9f1" opacity=".07"/>
   <image href="data:image/svg+xml;base64,${iconData}" x="90" y="105" width="300" height="300"/>

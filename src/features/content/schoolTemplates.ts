@@ -48,6 +48,15 @@ export const schoolTemplates: SchoolTemplate[] = [
     { key: "photo", label: "Image", type: "image", required: false },
     { key: "displayOrder", label: "Display order", type: "number", required: false },
   ] },
+  { name: "Upcoming events", slug: "events", mode: "collection", description: "School open days, performances, exhibitions, and other dated events.", entryLabel: "event", icon: "◷", fields: [
+    { key: "title", label: "Event title", type: "text", required: true },
+    { key: "date", label: "Event date", type: "date", required: true },
+    { key: "time", label: "Time", type: "text", required: false },
+    { key: "location", label: "Location", type: "text", required: false },
+    { key: "description", label: "Description", type: "longText", required: false },
+    { key: "photo", label: "Event image", type: "image", required: false },
+    { key: "displayOrder", label: "Display order", type: "number", required: false },
+  ] },
   { name: "Frequently asked questions", slug: "faq", mode: "collection", description: "Clear answers to the questions visitors ask most often.", entryLabel: "question", icon: "?", fields: [
     { key: "question", label: "Question", type: "text", required: true },
     { key: "answer", label: "Answer", type: "longText", required: true },

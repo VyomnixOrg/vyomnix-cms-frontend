@@ -1,5 +1,6 @@
 export type PublishedEntry = { data: Record<string, unknown>; publishedAt: string };
 export type SchoolNotice = { id: string; title: string; body: string; imageUrl: string | null; publishedAt: string };
+export type SchoolEvent = { title: string; date: string; time: string; location: string; description: string; photo: string | null };
 export type GalleryPhoto = { title: string; image: string; caption: string; category: string };
 export type ParentStory = { name: string; quote: string; relationship: string; photo: string | null };
 
@@ -28,7 +29,23 @@ export function ordered(items: PublishedEntry[]) {
   return [...items].sort((a, b) => Number(a.data.displayOrder ?? 999) - Number(b.data.displayOrder ?? 999));
 }
 
+export function upcomingEvents(items: PublishedEntry[], now = new Date()): SchoolEvent[] {
+  const dateParts = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Kathmandu", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(now);
+  const today = `${dateParts.find(part => part.type === "year")?.value}-${dateParts.find(part => part.type === "month")?.value}-${dateParts.find(part => part.type === "day")?.value}`;
+  return items.map(({ data }) => ({ title: text(data.title), date: text(data.date).slice(0, 10), time: text(data.time),
+    location: text(data.location), description: text(data.description), photo: publicImage(data.photo) }))
+    .filter(event => event.title && /^\d{4}-\d{2}-\d{2}$/.test(event.date) && event.date >= today)
+    .sort((a, b) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title)).slice(0, 4);
+}
+
 const sample = (data: Record<string, unknown>): PublishedEntry => ({ data, publishedAt: "2026-01-01T00:00:00Z" });
+export function sampleEvents(now = new Date()): PublishedEntry[] {
+  const dateAfter = (days: number) => new Date(now.getTime() + days * 86_400_000).toISOString().slice(0, 10);
+  return [
+    sample({ title: "Open House & School Walk", date: dateAfter(21), time: "9:30 AM – 12:30 PM", location: "Main Courtyard", description: "Meet our teachers, tour the classrooms, and explore student projects." }),
+    sample({ title: "Science & Nature Exhibition", date: dateAfter(42), time: "10:00 AM – 3:00 PM", location: "Discovery Hall", description: "Student-led exhibits in science, robotics, and campus ecology." }),
+  ];
+}
 
 // These samples are only used when the public CMS API cannot be reached.
 // A successfully loaded, empty collection stays empty after editors unpublish it.

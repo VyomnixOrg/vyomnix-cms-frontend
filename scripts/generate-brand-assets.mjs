@@ -32,24 +32,24 @@ async function mobileMark(svg, canvasSize, markWidth, background, destination) {
 
 await Promise.all([
   ...(!mobileOnly ? [
-    render(icon, 512, path.join(root, "src/app/icon.png")),
-    render(icon, 180, path.join(root, "src/app/apple-icon.png")),
+    render(mobileIcon, 512, path.join(root, "src/app/icon.png")),
+    render(mobileIcon, 180, path.join(root, "src/app/apple-icon.png")),
   ] : []),
   ...(!webOnly ? [
     render(mobileIcon, 1024, path.join(mobile, "icon.png")),
     render(icon, 512, path.join(mobile, "splash-icon.png")),
     render(adaptiveBackground, 432, path.join(mobile, "android-icon-background.png")),
-    mobileMark(mark, 432, 280, "#00000000", path.join(mobile, "android-icon-foreground.png")),
-    mobileMark(monochrome, 432, 280, "#00000000", path.join(mobile, "android-icon-monochrome.png")),
+    mobileMark(mark, 432, 220, "#00000000", path.join(mobile, "android-icon-foreground.png")),
+    mobileMark(monochrome, 432, 220, "#00000000", path.join(mobile, "android-icon-monochrome.png")),
     mobileMark(monochrome, 432, 252, "#00000000", path.join(mobile, "notification-icon.png")),
-    render(icon, 48, path.join(mobile, "favicon.png")),
+    render(mobileIcon, 48, path.join(mobile, "favicon.png")),
   ] : []),
 ]);
 
 if (!mobileOnly) {
 // ICO supports PNG-encoded entries. Include the sizes browsers request most often.
 const icoSizes = [16, 32, 48];
-const entries = await Promise.all(icoSizes.map(size => sharp(icon, { density: 300 }).resize(size, size).png().toBuffer()));
+const entries = await Promise.all(icoSizes.map(size => sharp(mobileIcon, { density: 300 }).resize(size, size).png().toBuffer()));
 const header = Buffer.alloc(6 + entries.length * 16);
 header.writeUInt16LE(1, 2);
 header.writeUInt16LE(entries.length, 4);
@@ -68,7 +68,7 @@ for (let index = 0; index < entries.length; index++) {
 }
 await writeFile(path.join(root, "src/app/favicon.ico"), Buffer.concat([header, ...entries]));
 
-const iconData = icon.toString("base64");
+const iconData = mobileIcon.toString("base64");
 const social = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <rect width="1200" height="630" fill="#005CFD"/>
   <circle cx="1050" cy="-70" r="400" fill="#25b9f1" opacity=".09"/>
